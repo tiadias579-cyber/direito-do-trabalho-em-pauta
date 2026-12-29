@@ -11,6 +11,7 @@ advogado:
   oab: "OAB/SP 526.154"
   cidade: "São Paulo"
   email: "tiagoxavier@adv.oabsp.org.br"
+  instagram: "adv.tiagoxavier"
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
