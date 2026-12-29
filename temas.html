@@ -1,0 +1,12 @@
+---
+layout: default
+title: Temas
+permalink: /temas/
+---
+<h1>Temas</h1>
+{% assign grupos = site.posts | group_by: "tema" | sort: "name" %}
+{% for g in grupos %}
+<section id="{{ g.name | slugify }}"><h2>{{ g.name }}</h2><ul>
+{% for p in g.items %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% endfor %}
+</ul></section>
+{% endfor %}

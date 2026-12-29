@@ -1,0 +1,26 @@
+"""Confere todas as publicações antes de ir ao ar. Sai com erro se houver problema."""
+import re, sys, pathlib
+raiz = pathlib.Path(__file__).resolve().parent.parent
+proibidos = ["entre em contato", "agende", "consulta gratuita", "fale conosco", "whatsapp", "melhor advogado",
+             "causa ganha", "garantimos", "contrate", "sem custo", "ligue agora", "clique aqui"]
+erros, titulos = [], {}
+for p in sorted((raiz / "_posts").glob("*.md")):
+    t = p.read_text(encoding="utf-8")
+    m = re.match(r"---\n(.*?)\n---\n(.*)", t, re.S)
+    if not m or not re.match(r"\d{4}-\d\d-\d\d-[a-z0-9-]+\.md$", p.name):
+        erros.append(f"{p.name}: cabeçalho ou nome de arquivo inválido"); continue
+    cab, corpo = m.groups()
+    for c in ("title", "description", "date", "tema"):
+        if not re.search(rf"^{c}: *\S", cab, re.M): erros.append(f"{p.name}: falta {c}")
+    if len(re.findall(r'^\s+url: *"https://', cab, re.M)) < 2: erros.append(f"{p.name}: menos de duas fontes")
+    n = len(corpo.split())
+    if not 220 <= n <= 900: erros.append(f"{p.name}: {n} palavras")
+    for x in proibidos:
+        if x in t.lower(): erros.append(f"{p.name}: expressão vedada '{x}'")
+    tit = re.search(r"^title: *(.*)", cab, re.M)
+    if tit and titulos.setdefault(tit[1].lower(), p.name) != p.name: erros.append(f"{p.name}: título repetido")
+cfg = (raiz / "_config.yml").read_text(encoding="utf-8")
+if "--no-ar" in sys.argv:
+    for c in ("nome", "oab"):
+        if re.search(rf'^  {c}: *""', cfg, re.M): erros.append(f"_config.yml: preencher {c} do advogado")
+print("\n".join(erros) or f"Tudo certo: {len(titulos)} publicações conferidas."); sys.exit(bool(erros))

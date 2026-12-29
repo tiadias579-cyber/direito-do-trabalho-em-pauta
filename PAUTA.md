@@ -1,0 +1,32 @@
+# Pauta (marcar com x ao publicar; notícia trabalhista relevante e confirmada passa na frente)
+
+- [x] Fim da escala 6x1
+- [x] Prazo para pagar a rescisão
+- [x] Gravidez no contrato temporário
+- [ ] Cartão de ponto com horários iguais
+- [ ] Intervalo para almoço reduzido
+- [ ] Banco de horas após a EC 141/2026
+- [ ] Férias: prazo de pagamento e divisão
+- [ ] Aviso prévio proporcional
+- [ ] Rescisão indireta por falta de FGTS
+- [ ] Prazo para entrar com ação trabalhista
+- [ ] Acúmulo e desvio de função
+- [ ] Pedido de demissão e verbas devidas
+- [ ] Justa causa: requisitos
+- [ ] Acidente de trabalho e estabilidade
+- [ ] Adicional de insalubridade
+- [ ] Adicional de periculosidade
+- [ ] Teletrabalho e controle de jornada
+- [ ] Assédio moral: o que caracteriza
+- [ ] Trabalho sem registro em carteira
+- [ ] Justiça gratuita no processo do trabalho
+- [ ] Trabalho doméstico: jornada e direitos
+- [ ] Descontos no salário
+- [ ] Equiparação salarial
+- [ ] Adicional noturno
+- [ ] Rescisão por acordo entre as partes
+- [ ] Licença-paternidade: regra vigente
+- [ ] Contrato de experiência: prazo e prorrogação
+- [ ] Vale-transporte
+- [ ] Dispensa durante doença
+- [ ] Terceirização e responsabilidade

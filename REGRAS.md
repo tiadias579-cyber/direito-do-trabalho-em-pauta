@@ -1,0 +1,10 @@
+# Regras de cada publicação
+
+1. Um texto por dia, de 350 a 700 palavras, em português do Brasil, linguagem simples, resposta logo na primeira frase.
+2. Fontes: no mínimo duas, lidas no dia por meio do conector do Jusbrasil ou de site oficial. Abrir o inteiro teor ou o texto do artigo antes de citar. Nunca citar lei, súmula, tema ou processo de memória. Sem fonte aberta, a afirmação não entra.
+3. Conferir se a norma ou o entendimento continua vigente: buscar decisões recentes do TST e do STF. Atenção à EC 141/2026 em qualquer texto sobre jornada, repouso ou divisor.
+4. Se não for possível conferir, trocar de tema. Se nenhum tema puder ser conferido, não publicar e avisar.
+5. OAB (Provimento 205/2021 e Código de Ética): tom informativo e sóbrio. Proibido: convite para contratar, promessa de resultado, preço, gratuidade, comparação com colegas, autoelogio, resultados obtidos, caso de cliente, sensacionalismo.
+6. Não citar nome de parte de processo.
+7. Não repetir tema: conferir `_posts/` e a lista em `PAUTA.md`.
+8. Rodar `python3 ferramentas/conferir.py` e só publicar se passar.

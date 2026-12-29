@@ -1,0 +1,21 @@
+title: "Direito do Trabalho em Pauta"
+description: "Informação sobre direitos e deveres nas relações de trabalho, com fontes conferidas."
+url: "https://tiadias579-cyber.github.io"
+baseurl: "/direito-do-trabalho-em-pauta"
+lang: pt-BR
+timezone: America/Sao_Paulo
+permalink: /:year/:month/:day/:title/
+# DADOS OBRIGATÓRIOS: preencher antes de colocar no ar
+advogado:
+  nome: "Tiago Xavier"
+  oab: "OAB/SP 526.154"
+  cidade: "São Paulo"
+  email: "tiagoxavier@adv.oabsp.org.br"
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+exclude: [Gemfile, Gemfile.lock, README.md, REGRAS.md, PAUTA.md, ferramentas, vendor]
+defaults:
+  - scope: {path: "", type: posts}
+    values: {layout: post}
