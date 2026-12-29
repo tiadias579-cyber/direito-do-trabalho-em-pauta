@@ -1,12 +1,13 @@
 ---
 layout: default
 ---
-<h1 class="abre">{{ site.description }}</h1>
-{% for p in site.posts limit:30 %}
-<article class="item">
-<p class="meta">{{ p.tema }} · {% include data.html d=p.date %}</p>
-<h2><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h2>
-<p>{{ p.description }}</p>
-</article>
-{% endfor %}
-{% if site.posts.size > 30 %}<p><a href="{{ '/temas/' | relative_url }}">Ver todas as publicações por tema</a></p>{% endif %}
+{% assign d = site.posts.first %}
+<section class="capa"><div class="faixa">
+<p class="tema">{{ d.tema }}</p>
+<h1><a href="{{ d.url | relative_url }}">{{ d.title }}</a></h1>
+<p class="sub">{{ d.description }}</p>
+<a class="botao" href="{{ d.url | relative_url }}">Ler a publicação</a>
+</div></section>
+<div class="faixa lista">
+{% for p in site.posts offset:1 limit:30 %}<a class="cartao" href="{{ p.url | relative_url }}"><p class="tema">{{ p.tema }}</p><h2>{{ p.title }}</h2><p class="data">{% include data.html d=p.date %}</p></a>
+{% endfor %}</div>

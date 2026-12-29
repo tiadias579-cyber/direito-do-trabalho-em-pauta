@@ -13,10 +13,12 @@
 <a class="marca" href="{{ '/' | relative_url }}">{{ site.title }}</a>
 <nav aria-label="Principal"><a href="{{ '/temas/' | relative_url }}">Temas</a><a href="{{ '/sobre/' | relative_url }}">Sobre</a></nav>
 </div></header>
-<main id="conteudo" class="faixa">{{ content }}</main>
+<main id="conteudo">{{ content }}</main>
 <footer class="rodape"><div class="faixa">
-{% if site.advogado.nome != "" %}<p><strong>{{ site.advogado.nome }}</strong>{% if site.advogado.oab != "" %}, {{ site.advogado.oab }}{% endif %}{% if site.advogado.cidade != "" %}, {{ site.advogado.cidade }}{% endif %}</p>{% endif %}
-<p>Conteúdo informativo. Não substitui a análise individual de cada caso. Textos preparados com apoio de inteligência artificial, com fontes indicadas em cada publicação.</p>
+<p><strong>{{ site.advogado.nome }}</strong></p>
+<p>{{ site.advogado.oab }}, {{ site.advogado.cidade }}</p>
+<p><a href="mailto:{{ site.advogado.email }}">{{ site.advogado.email }}</a></p>
+<p class="nota">Conteúdo informativo. Não substitui a análise individual de cada caso. Textos preparados com apoio de inteligência artificial, com fontes indicadas em cada publicação.</p>
 </div></footer>
 </body>
 </html>

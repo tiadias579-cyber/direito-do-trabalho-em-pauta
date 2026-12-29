@@ -1,27 +1,45 @@
-:root{--fundo:#fff;--tinta:#1d2733;--suave:#566270;--linha:#d9dfe5;--cor:#0f5a56;--bloco:#eef4f3}
-@media (prefers-color-scheme:dark){:root{--fundo:#141a20;--tinta:#e6eaee;--suave:#a3afbb;--linha:#303a45;--cor:#7cc9c0;--bloco:#1c262c}}
+@font-face{font-family:Inter;src:url(fontes/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--azul:#14213d;--papel:#f6f2ea;--laranja:#e4572e;--elo:#a83713;--suave:#5b6478;--suave-azul:#b9c2d6;--linha:#cfc8ba}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fundo);color:var(--tinta);font:18px/1.65 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-wrap:break-word}
-.faixa{max-width:44rem;margin:0 auto;padding:0 1.25rem}
-a{color:var(--cor);text-underline-offset:.18em}
-a:focus-visible{outline:3px solid var(--cor);outline-offset:3px}
-.pular{position:absolute;left:-999px}.pular:focus{left:1rem;top:1rem;background:var(--fundo);padding:.5rem}
-.topo{border-bottom:1px solid var(--linha)}
-.topo .faixa{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between;align-items:baseline;padding-top:1.1rem;padding-bottom:1.1rem}
-.marca{font-weight:700;color:var(--tinta);text-decoration:none;font-size:1.1rem}
-nav{display:flex;gap:1.25rem}
-main{padding-top:2.5rem!important;padding-bottom:4rem!important}
-h1,h2,h3{font-family:Charter,"Iowan Old Style",Georgia,serif;line-height:1.22;text-wrap:balance}
-h1{font-size:clamp(1.8rem,5vw,2.5rem);margin:.3rem 0 1rem}
-.abre{font-size:clamp(1.4rem,4vw,1.8rem);margin-bottom:2.5rem}
-h2{font-size:1.45rem;margin:2.2rem 0 .6rem}
-.meta{color:var(--suave);font-size:.92rem;margin:0}
-.item{padding:1.5rem 0;border-top:1px solid var(--linha)}
-.item h2{margin:.2rem 0 .4rem}.item h2 a{color:var(--tinta);text-decoration:none}.item h2 a:hover{color:var(--cor);text-decoration:underline}
-.item p:last-child{margin:0}
-.resumo{font-size:1.2rem;color:var(--suave);margin:0 0 2rem}
-table{border-collapse:collapse;width:100%;font-size:.97rem;margin:1.5rem 0}
-th,td{text-align:left;vertical-align:top;padding:.6rem .75rem .6rem 0;border-bottom:1px solid var(--linha)}
-.fontes{background:var(--bloco);padding:1.25rem 1.5rem;margin-top:3rem;font-size:.95rem}
-.fontes h2{margin-top:0;font-size:1.15rem}.fontes ul{padding-left:1.1rem}.fontes p{margin-bottom:0;color:var(--suave)}
-.rodape{border-top:1px solid var(--linha);color:var(--suave);font-size:.92rem;padding:1.5rem 0}
+html{color-scheme:light}
+body{margin:0;background:var(--papel);color:var(--azul);font:500 1.125rem/1.65 Inter,"Segoe UI",system-ui,sans-serif;overflow-wrap:break-word}
+.faixa{max-width:70rem;margin:0 auto;padding-left:1.5rem;padding-right:1.5rem}
+a{color:var(--elo);text-underline-offset:.18em}
+a:focus-visible{outline:3px solid var(--laranja);outline-offset:4px}
+.pular{position:absolute;left:-999px}.pular:focus{left:1rem;top:1rem;background:var(--papel);padding:.5rem;z-index:2}
+h1,h2,h3{line-height:1.08;letter-spacing:-.025em;font-weight:750;margin:0;text-wrap:balance}
+.topo,.capa,.rodape{background:var(--azul);color:var(--papel)}
+.topo .faixa{display:flex;flex-wrap:wrap;gap:.4rem 2rem;justify-content:space-between;align-items:baseline;padding-top:1.5rem;padding-bottom:1.5rem}
+.topo a{color:var(--papel);text-decoration:none}.topo a:hover{text-decoration:underline}
+.marca{font-weight:750;font-size:1.2rem;letter-spacing:-.015em}
+nav{display:flex;gap:1.5rem;font-weight:600;font-size:1rem}
+.capa .faixa{padding-top:clamp(2.5rem,7vw,5.5rem);padding-bottom:clamp(3rem,7vw,5.5rem)}
+.capa h1{font-size:clamp(2.35rem,7.2vw,5.25rem);max-width:17ch}
+.capa h1 a{color:inherit;text-decoration:none}.capa h1 a:hover{text-decoration:underline;text-decoration-thickness:.05em}
+.capa .tema{color:var(--suave-azul);font-weight:600;margin:0 0 1.5rem}.capa .tema a{color:inherit}
+.capa h1::after,.bloco h2::after{content:"";display:block;width:4.5rem;height:.42rem;background:var(--laranja);margin-top:1.6rem}
+.capa .sub{color:var(--suave-azul);font-size:clamp(1.1rem,2vw,1.4rem);line-height:1.5;max-width:44rem;margin:1.5rem 0 0}
+.botao{display:inline-block;background:var(--papel);color:var(--azul);font-weight:700;text-decoration:none;padding:.8rem 1.4rem;margin-top:2rem}
+.botao:hover{background:#fff}.capa a:focus-visible{outline-color:var(--papel)}
+.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.5rem;padding-top:3.5rem;padding-bottom:4.5rem}
+.cartao{display:flex;flex-direction:column;min-height:23rem;padding:1.75rem;background:var(--azul);color:var(--papel);text-decoration:none}
+.cartao:nth-child(3n+2){background:#fff;color:var(--azul)}
+.cartao .tema{font-weight:600;font-size:1rem;color:var(--suave-azul);margin:0 0 1.75rem}
+.cartao:nth-child(3n+2) .tema,.cartao:nth-child(3n+2) .data{color:var(--suave)}
+.cartao h2{font-size:1.85rem;line-height:1.14}
+.cartao h2::after{content:"";display:block;width:3rem;height:.32rem;background:var(--laranja);margin-top:1.2rem;transition:width .25s}
+.cartao:hover h2::after,.cartao:focus-visible h2::after{width:6.5rem}
+.cartao .data{margin:auto 0 0;padding-top:1.75rem;font-size:.95rem;color:var(--suave-azul)}
+.corpo>*{max-width:44rem}.corpo{padding-top:3rem;padding-bottom:4.5rem}
+.corpo h2{font-size:clamp(1.55rem,3.4vw,2rem);margin:2.9rem 0 .9rem}
+.corpo>.texto>p:first-child{font-size:1.3rem;line-height:1.55}
+.corpo li{margin:.45rem 0}.corpo li::marker{color:var(--laranja);font-weight:750}
+table{border-collapse:collapse;width:100%;margin:1.5rem 0}
+th{color:var(--elo)}th,td{text-align:left;vertical-align:top;padding:.9rem 1rem .9rem 0;border-bottom:3px solid var(--linha)}
+.insta{display:block;background:var(--azul);color:var(--papel);padding:1.4rem 1.6rem;margin-top:3rem;font-weight:650;text-decoration:none}.insta:hover{text-decoration:underline}
+.fontes{border-top:3px solid var(--linha);margin-top:3rem;font-size:1rem}
+.fontes h2{font-size:1.3rem;margin-top:1.8rem}.fontes ul{padding-left:1.2rem}.fontes p{color:var(--suave)}
+.titulo-pagina{font-size:clamp(2.2rem,6vw,3.6rem);margin-bottom:2rem}
+.rodape{font-size:1rem}.rodape .faixa{padding-top:2.5rem;padding-bottom:3rem}
+.rodape strong{font-size:1.35rem;letter-spacing:-.015em}.rodape p{margin:.3rem 0;max-width:46rem}.rodape .nota{color:var(--suave-azul);margin-top:1.2rem}.rodape a{color:var(--papel)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

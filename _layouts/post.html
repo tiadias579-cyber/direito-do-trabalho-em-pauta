@@ -2,11 +2,16 @@
 layout: default
 ---
 <article>
-<p class="meta"><a href="{{ '/temas/' | relative_url }}#{{ page.tema | slugify }}">{{ page.tema }}</a> · {% include data.html d=page.date %}</p>
+<header class="capa"><div class="faixa">
+<p class="tema"><a href="{{ '/temas/' | relative_url }}#{{ page.tema | slugify }}">{{ page.tema }}</a>, {% include data.html d=page.date %}</p>
 <h1>{{ page.title }}</h1>
-<p class="resumo">{{ page.description }}</p>
+<p class="sub">{{ page.description }}</p>
+</div></header>
+<div class="faixa corpo">
 <div class="texto">{{ content }}</div>
+{% if page.instagram %}<a class="insta" href="{{ page.instagram }}">Ver o resumo deste tema no Instagram</a>{% endif %}
 <section class="fontes"><h2>Fontes</h2><ul>
 {% for f in page.fontes %}<li><a href="{{ f.url }}">{{ f.nome }}</a></li>{% endfor %}
 </ul><p>Fontes consultadas em {% include data.html d=page.date %}. A legislação e a jurisprudência podem mudar depois dessa data.</p></section>
+</div>
 </article>
