@@ -1,0 +1,43 @@
+---
+layout: default
+title: Qual é o sindicato da empresa?
+description: "Informe o CNPJ da empresa, veja os sindicatos de trabalhadores mais prováveis na cidade e saiba como confirmar na convenção coletiva."
+permalink: /sindicato-por-cnpj/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Qual é o sindicato da empresa?</h1>
+<div class="texto">
+<p>Informe o CNPJ da empresa para ver os sindicatos de trabalhadores mais prováveis na cidade em que ela funciona. A página cruza a atividade registrada na Receita Federal com a lista de sindicatos do Ministério do Trabalho e Emprego.</p>
+<p>Nenhum cadastro público liga o CNPJ direto ao sindicato. Por isso, confirme o resultado na convenção coletiva: o caminho aparece no fim da consulta.</p>
+</div>
+<form id="consulta" class="formulario" novalidate>
+<fieldset><legend>A empresa</legend>
+<label class="largo">CNPJ <input name="cnpj" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="00.000.000/0000-00"><small>Use o CNPJ da unidade em que a pessoa trabalha. Matriz e filial podem ter sindicatos diferentes.</small></label>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Consultar</button>
+</form>
+<p id="andamento" role="status"></p>
+<div id="resultado" class="resultado" hidden></div>
+<p class="aviso-calculo"><strong>O resultado é uma indicação.</strong> O sindicato certo depende do que a empresa faz de fato, da função e do lugar do trabalho. Para tirar dúvidas, use os <a href="{{ '/fale-com-o-advogado/' | relative_url }}">contatos indicados no site</a>.</p>
+<noscript><p>A consulta precisa de JavaScript ativado no navegador. Sem ele, pesquise direto no <a href="https://mediador.trabalho.gov.br/sistemas/mediador/ConsultarInstColetivo">Mediador</a>.</p></noscript>
+<div class="texto">
+<h2>Como se define o sindicato</h2>
+<ul>
+<li><strong>Atividade principal da empresa:</strong> em regra, o empregado pertence à categoria ligada à atividade preponderante do empregador, aquela para a qual as outras convergem.</li>
+<li><strong>Lugar do trabalho:</strong> vale o sindicato que representa a categoria na cidade em que o serviço é prestado, mesmo que a sede fique em outra.</li>
+<li><strong>Profissão com regra própria:</strong> algumas profissões formam categoria diferenciada e têm sindicato próprio. A norma coletiva delas só obriga a empresa que participou da negociação, diretamente ou pelo sindicato patronal.</li>
+</ul>
+<h2>Quando o CNPJ pode enganar</h2>
+<ul>
+<li>A atividade registrada na Receita pode estar desatualizada ou não ser a principal na prática.</li>
+<li>O trabalhador terceirizado é empregado da prestadora. Consulte o CNPJ dela, e não o da empresa em que o serviço é feito.</li>
+<li>Órgãos públicos seguem regras próprias.</li>
+</ul>
+<h2>Acordo e convenção</h2>
+<p>O acordo coletivo é assinado pelo sindicato dos trabalhadores com uma ou mais empresas. A convenção é assinada entre o sindicato dos trabalhadores e o sindicato patronal, e vale para toda a categoria na região. Se houver os dois, as condições do acordo prevalecem.</p>
+<h2>Outras pistas</h2>
+<p>O contracheque, o contrato e o termo de rescisão podem trazer o nome do sindicato. O setor de pessoal da empresa também pode informar qual convenção aplica.</p>
+<p>Dados: <a href="https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-de-entidades-sindicais">Cadastro Nacional de Entidades Sindicais</a> e base pública do CNPJ.</p>
+<p>Base: CLT, <a href="https://www.jusbrasil.com.br/topicos/10706307/artigo-511-do-decreto-lei-n-5452-de-01-de-maio-de-1943">art. 511</a>, <a href="https://www.jusbrasil.com.br/topicos/10691551/artigo-581-do-decreto-lei-n-5452-de-01-de-maio-de-1943">art. 581, § 2º</a>, e <a href="https://www.jusbrasil.com.br/topicos/10680603/artigo-620-do-decreto-lei-n-5452-de-janeiro-de-2005">art. 620</a>; Súmula 374 do TST; <a href="https://www.jusbrasil.com.br/jurisprudencia/trt-4/7744606196">TRT da 4ª Região, 0020630-41.2025.5.04.0333</a>, sobre o lugar do trabalho.</p>
+</div>
+</div>
+<script src="{{ '/assets/sindicato.js' | relative_url }}" defer></script>
