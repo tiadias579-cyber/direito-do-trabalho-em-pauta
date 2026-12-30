@@ -1,0 +1,70 @@
+---
+layout: default
+title: Simulador da nova jornada de trabalho
+description: "Informe a escala e o salário e veja o que muda com a jornada de 42 e de 40 horas: horas por semana, folgas, divisor e valor da hora."
+permalink: /simulador-da-nova-jornada/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Simulador da nova jornada</h1>
+<div class="texto">
+<p>Informe a escala e o salário de antes de 16/12/2026 e veja o que muda em cada data: horas por semana, folgas, divisor e valor da hora.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+</div>
+<form id="calculadora" class="formulario" novalidate autocomplete="off">
+<fieldset><legend>A jornada antes de 16/12/2026</legend>
+<label>Escala <select name="escala"><option value="6x1">6x1, com uma folga</option><option value="5x2">5x2, com duas folgas</option><option value="12x36">12x36</option><option value="5x1">5x1</option><option value="4x2">4x2</option><option value="6x2">6x2</option><option value="outra">Outra, ou sem escala fixa</option></select></label>
+<label data-se="escala=6x1,5x2,outra">Horas por semana no contrato <input name="semanais" inputmode="text" value="44"><small>Sem contar o intervalo nem as horas extras.</small></label>
+<label data-se="escala=5x1,4x2,6x2">Horas de trabalho por dia <input name="diarias" inputmode="text" placeholder="7h20"><small>Use 7h20 ou 7:20, sem contar o intervalo.</small></label>
+<label data-se="escala=12x36">Intervalo no plantão <select name="intervalo"><option value="gozado">Com uma hora de intervalo</option><option value="sem">Sem intervalo, ou com intervalo pago</option></select></label>
+<label>Há acordo ou convenção coletiva sobre a jornada? <select name="coletiva"><option value="nao_sei">Não sei</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+</fieldset>
+<fieldset><legend>O salário</legend>
+<label>Forma de pagamento <select name="forma"><option value="mes">Salário por mês</option><option value="hora">Salário por hora</option></select></label>
+<label><span data-rotulo>Salário mensal bruto (R$)</span> <input name="salario" inputmode="decimal" data-dinheiro></label>
+<label>Adicional de horas extras (%) <input name="adicional" inputmode="decimal" value="50"><small>O mínimo é 50%. Convenção ou acordo coletivo pode prever mais.</small></label>
+</fieldset>
+<fieldset><legend>Situação especial</legend>
+<label class="largo">Alguma destas se aplica? <select name="caso"><option value="nao">Nenhuma</option><option value="publico">Trabalho para empresa contratada pela administração pública</option><option value="superior">Diploma superior e remuneração de 2,5 vezes o teto do INSS ou mais</option></select></label>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Simular</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+{% include aviso-calculadora.html %}
+<noscript><p>O simulador precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2>O calendário da mudança</h2>
+<table><thead><tr><th>Período</th><th>Limite por semana</th><th>Folgas</th><th>Divisor</th></tr></thead><tbody>
+<tr><td>Até 15/12/2026</td><td>44 horas</td><td>1</td><td>220</td></tr>
+<tr><td>De 16/12/2026 a 15/12/2027</td><td>42 horas</td><td>2</td><td>210</td></tr>
+<tr><td>A partir de 16/12/2027</td><td>40 horas</td><td>2</td><td>200</td></tr>
+</tbody></table>
+<h2>O que o simulador considera</h2>
+<ul>
+<li>O salário do mês não pode cair por causa da nova jornada. O divisor menor aumenta o valor da hora, usado nas horas extras e no adicional noturno.</li>
+<li>Quem recebe por hora tem o valor da hora ajustado para manter o ganho do mês.</li>
+<li>Jornadas de 40 horas ou menos não são reduzidas na mesma proporção, mas também têm direito às duas folgas.</li>
+<li>Os dois repousos são dados na mesma semana, um deles de preferência no domingo. Só acordo ou convenção coletiva pode adiar uma das folgas.</li>
+<li>Nas escalas 12x36, 5x1, 4x2 e 6x2, a jornada por semana é uma média.</li>
+</ul>
+<h2>O feriado conta como folga?</h2>
+<p>Em regra, não deve ser usado para substituir uma das duas folgas da semana. Em dezembro de 2026, decisões da Justiça do Trabalho impediram empresas de organizar a escala dessa forma. A coincidência foi aceita quando a folga já cairia naquele dia pelo rodízio normal. São decisões provisórias, e o assunto ainda pode mudar.</p>
+<h2>O que fica de fora</h2>
+<ul>
+<li>Turnos de revezamento, teleatendimento, bancários, motoristas, marítimos, mineração em local remoto e outras categorias com regras próprias.</li>
+<li>Quem recebe por dia, tarefa, peça ou comissão.</li>
+<li>Descontos de INSS e imposto de renda. Os valores são brutos.</li>
+</ul>
+<p>Para calcular o valor das horas que passam do limite, use a <a id="link-extras" href="{{ '/calculadora-de-horas-extras/' | relative_url }}">calculadora de horas extras</a>. Para entender a mudança, leia <a href="{% post_url 2026-12-29-fim-da-escala-6x1-o-que-mudou %}">o que já mudou na jornada de trabalho</a> e <a href="{% post_url 2026-12-30-salario-nao-pode-cair-com-a-nova-jornada %}">por que o salário não pode cair</a>.</p>
+</div>
+{% include textos-da-calculadora.html chave="nova-jornada" %}
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://legis.senado.leg.br/norma/44184944/publicacao/44189027">Emenda Constitucional nº 141/2026, jornada e repouso semanal</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/stf/7967092430">STF, ADI 8.051, despacho que transcreve o Decreto nº 13.173/2026 e a Portaria MTE nº 2.041/2026</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-12/8000427676">TRT da 12ª Região, DCG 0003306-11.2026.5.12.0000, que transcreve o julgamento do STF nas ADIs 8.041, 8.042, 8.051 e 8.052</a></li>
+<li><a href="https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/PortariaMTE2.141de2026formatada.pdf">Portaria MTE nº 2.141/2026, regimes especiais de jornada</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 58, 59, 59-A e 64</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-431-do-tst/1431370430">TST, Súmula 431, divisor 200 na jornada de 40 horas</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-10/8014314640">TRT da 10ª Região, ACC 0003756-30.2026.5.10.0801, feriado e repouso semanal</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-5/8015478091">TRT da 5ª Região, ACPCiv 0001291-13.2026.5.05.0017, feriado e repouso semanal</a></li>
+</ul><p>Conferidas em 30/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/nova-jornada.js' | relative_url }}"></script>

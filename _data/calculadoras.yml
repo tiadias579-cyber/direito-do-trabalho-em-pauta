@@ -1,5 +1,9 @@
 # Calculadoras que aparecem na página inicial e no fim dos textos.
 # A chave (rescisao, horas-extras...) é usada no campo "calculadora:" de cada publicação.
+nova-jornada:
+  nome: "Nova jornada de trabalho"
+  url: /simulador-da-nova-jornada/
+  resumo: "O que muda na escala, nas folgas e no valor da hora com 42 e, depois, 40 horas por semana."
 rescisao:
   nome: "Rescisão"
   url: /calculadora-de-rescisao/
