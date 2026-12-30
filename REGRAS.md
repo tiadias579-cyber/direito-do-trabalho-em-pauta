@@ -9,3 +9,12 @@
 7. Não repetir tema: conferir `_posts/` e a lista em `PAUTA.md`.
 8. Se houver calculadora do site ligada ao tema, pôr no cabeçalho `calculadora:` com a chave de `_data/calculadoras.yml` (exemplo: `calculadora: rescisao`). O link aparece no fim do texto, e o texto aparece na página da calculadora.
 9. Rodar `python3 ferramentas/conferir.py` e só publicar se passar.
+
+# Regras das notícias (página /noticias/)
+
+1. Cada nota é um arquivo `_noticias/AAAA-MM-DD-titulo.md`, com a data oficial do ato (publicação ou julgamento), de 40 a 160 palavras. Cabeçalho: `title`, `date`, `tipo` (Lei, Decreto, Portaria, Súmula ou tese, Decisão, Projeto de lei, Outros atos), `conferido` e `fontes`.
+2. Só entra o que foi aberto e lido em fonte oficial (.gov.br, .jus.br ou .leg.br). Imprensa serve para descobrir a novidade, nunca como única fonte. Sem fonte oficial aberta, a nota espera.
+3. Entram mudanças que afetam trabalhadores ou empregadores em geral: leis, decretos, portarias, súmulas, teses vinculantes e decisões do STF e do TST. Decisão de Turma ou de TRT só com relevância clara, dizendo que vale para aquele caso.
+4. Dizer sempre a partir de quando vale, ou em que fase está (projeto, liminar, acórdão não publicado).
+5. No máximo 3 notas por dia. Sem novidade confirmada, não há nota.
+6. Escrever com palavras próprias. Valem também as regras 5 e 6 dos textos (OAB e nome de partes).
