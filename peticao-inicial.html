@@ -1,0 +1,73 @@
+---
+layout: default
+title: Liquidação da petição inicial
+description: "Estime o valor de cada pedido da ação trabalhista, com os reflexos, e o valor da causa."
+permalink: /liquidacao-da-peticao-inicial/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Liquidação da petição inicial</h1>
+<div class="texto">
+<p>Marque os pedidos da ação trabalhista e estime o valor de cada um, com os reflexos, e o valor da causa.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+</div>
+<form id="calculadora" class="formulario" novalidate autocomplete="off">
+<fieldset><legend>O contrato</legend>
+<label>Salário mensal bruto (R$) <input name="salario" inputmode="decimal" data-dinheiro></label>
+<label>Outras parcelas salariais fixas (R$) <input name="parcelas" inputmode="decimal" data-dinheiro><small>Adicionais e gratificações já pagos todo mês. Se não houver, deixe em branco.</small></label>
+<label>Admissão <input name="admissao" inputmode="numeric" placeholder="10/05/2020" data-data></label>
+<label>Como o contrato terminou <select name="tipo"><option value="semjusta">Dispensa sem justa causa, ou reversão da justa causa</option><option value="indireta">Rescisão indireta</option><option value="acordo">Acordo entre as partes</option><option value="pedido">Pedido de demissão</option><option value="justacausa">Justa causa, sem pedido de reversão</option><option value="termo">Fim do contrato a prazo</option><option value="andamento">O contrato continua</option></select></label>
+<label id="campo-saida">Último dia de trabalho <input name="saida" inputmode="numeric" placeholder="15/10/2026" data-data></label>
+<label>Data do ajuizamento <input name="ajuizamento" inputmode="numeric" data-data><small>Define a prescrição dos últimos cinco anos.</small></label>
+<label>Horas por semana do contrato <input name="semanais" inputmode="decimal" value="44"><small>A conta aplica o limite legal de cada época.</small></label>
+<label>Salário mínimo (R$) <input name="minimo" inputmode="decimal" data-dinheiro><small>Usado na insalubridade e no tipo de rito.</small></label>
+</fieldset>
+<fieldset><legend>Os pedidos</legend>
+<p class="dica largo">Abra cada grupo e marque os pedidos. Os campos aparecem conforme a escolha.</p>
+<div id="pedidos" class="largo"></div>
+<label class="largo">Honorários de sucumbência <select name="honorarios"><option value="0">Não calcular</option><option value="5">5%</option><option value="10">10%</option><option value="15" selected>15%</option></select><small>Aparecem à parte, fora do valor da causa.</small></label>
+<p id="recado" class="largo" role="status"></p>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Calcular</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+{% include aviso-calculadora.html %}
+<noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2>Por que indicar valores</h2>
+<p>Desde a reforma trabalhista, a CLT exige pedido certo, determinado e com indicação de seu valor (art. 840, § 1º). No rito ordinário, a maior parte das Turmas do TST trata esses valores como estimativa. No sumaríssimo, até 40 salários mínimos, há decisões que limitam a condenação ao valor de cada pedido. O Tema 35 do TST vai uniformizar a questão.</p>
+<h2>O que a conta considera</h2>
+<ul>
+<li>O salário informado vale para todo o período. Se ele mudou muito, use a média.</li>
+<li>Os pedidos mensais contam os últimos cinco anos antes do ajuizamento. Dá para informar menos meses em cada um.</li>
+<li>O divisor é 220 até 15/12/2026, 210 depois e 200 a partir de 16/12/2027, ou menor, conforme a jornada do contrato.</li>
+<li>Se houver pedido de insalubridade ou periculosidade, o adicional entra na base da hora.</li>
+<li>As horas extras e outras parcelas variáveis têm reflexo no repouso semanal. O repouso aumentado repercute nas demais verbas desde 20/03/2023 (Tema 9 do TST).</li>
+<li>Os reflexos em 13º, férias com um terço e aviso prévio usam a média mensal. O FGTS é de 8%, com a multa conforme a forma de saída.</li>
+<li>Os intervalos não concedidos são indenizatórios e não têm reflexos.</li>
+<li>A projeção do aviso prévio indenizado entra no 13º e nas férias.</li>
+</ul>
+<h2>O que fica de fora</h2>
+<ul>
+<li>Juros e correção. Para isso, use a <a href="{{ '/calculadora-de-atualizacao/' | relative_url }}">atualização de cálculos</a>.</li>
+<li>INSS e imposto de renda. Os valores são brutos.</li>
+<li>Valores já pagos pela empresa, como parte do 13º, que precisam ser descontados.</li>
+<li>Bancários, domésticos, rurais, aprendizes e outras categorias com regras próprias.</li>
+</ul>
+<p>Marcar um pedido aqui não significa que ele seja devido. Isso depende dos fatos, das provas e da análise de cada caso.</p>
+</div>
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 66, 71, 73, 137, 193, 223-G, 244, 461, 467, 477, 479, 484-A, 791-A, 840 e 852-B</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7904198695">TST, RR 1000060-94.2025.5.02.0002, valores da petição no rito ordinário e Tema 35</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7930090231">TST, RR 10392-64.2025.5.03.0179, valores da petição no rito sumaríssimo</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7579503196">TST, Ag-RR 21171-07.2019.5.04.0003, intervalos e Tema 23</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7992923561">TST, RR 20069-89.2025.5.04.0018, que transcreve o Tema 17, insalubridade e periculosidade</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7944696778">TST, RRAg 20511-37.2015.5.04.0008, base de cálculo da insalubridade</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7947496094">TST, AIRR 336-71.2025.5.07.0013, multas dos arts. 467 e 477 na rescisão indireta</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7607867120">TST, EDCiv-RR 1001428-21.2022.5.02.0463, indenização da estabilidade</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7920175668">TST, RRAg 10456-70.2022.5.15.0074, dispensa discriminatória, Lei 9.029/1995</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-15/7034318655">TRT da 15ª Região, RORSum 11162-27.2022.5.15.0115, que transcreve a ADI 6.050 do STF, dano moral</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7219870847">TST, Emb-Ag-RR 2371-05.2012.5.03.0002, que transcreve o Tema 9, repouso semanal</a></li>
+<li><a href="https://legis.senado.leg.br/norma/44184944/publicacao/44189027">Emenda Constitucional nº 141/2026, jornada de trabalho</a></li>
+<li><a href="https://www.cnnbrasil.com.br/economia/governo-publica-decreto-e-novo-salario-minimo-passara-a-valer-a-partir-de-1o-de-janeiro-de-2027/">Salário mínimo de 2027, notícia da CNN Brasil sobre o decreto</a></li>
+</ul><p>Conferidas em 30/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/peticao-inicial.js' | relative_url }}"></script>
