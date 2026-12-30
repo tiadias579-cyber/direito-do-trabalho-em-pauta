@@ -14,6 +14,7 @@ permalink: /calculadora-de-atualizacao/
 <label class="largo">Valores do cálculo <select name="entrada"><option value="manual">Digitar ou colar os valores</option><option value="pjc">Carregar um arquivo do PJe-Calc (.pjc)</option></select><small>Nas duas opções, dá para alterar os valores e escolher os índices de cada período.</small></label>
 <div class="largo" data-se="entrada=pjc">
 <p class="dica">O arquivo é lido no seu aparelho, não é enviado e só preenche as parcelas abaixo.</p>
+<p class="dica"><strong>Atenção:</strong> o resultado pode ser diferente do PJe-Calc, principalmente nos juros. Antes de usar o valor em um processo, confira no PJe-Calc.</p>
 <div class="acoes"><label class="botao botao-claro">Carregar arquivo .pjc<input type="file" id="pjc" accept=".pjc,.PJC" class="oculto"></label></div>
 <p id="recado-pjc" role="status"></p>
 </div>
@@ -80,7 +81,10 @@ permalink: /calculadora-de-atualizacao/
 <li>INSS, imposto de renda, honorários e custas. Se já tiver esses valores, lance cada um como parcela apenas se seguir o mesmo critério.</li>
 <li>Datas anteriores a 2015 pelos índices da página. Para elas, use percentual informado.</li>
 </ul>
-<p>Alguns tribunais regionais aplicam detalhes diferentes, como o IPCA no lugar do IPCA-E depois de 30/08/2024 na fase anterior à ação. O resultado também pode ter diferença em relação ao PJe-Calc, por causa da contagem dos dias, dos arredondamentos e do desconto do INSS antes dos juros.</p>
+<p>Alguns tribunais regionais aplicam detalhes diferentes, como o IPCA no lugar do IPCA-E depois de 30/08/2024 na fase anterior à ação.</p>
+<h2>Diferença em relação ao PJe-Calc</h2>
+<p>O resultado desta página pode não ser igual ao do PJe-Calc. Em teste de comparação, a correção coincidiu, mas os juros de um dos períodos ficaram um pouco diferentes. A contagem dos dias, os arredondamentos e o desconto do INSS antes dos juros podem influir nessa diferença.</p>
+<p>Use o valor como estimativa. Antes de apresentar um cálculo em processo, confira no PJe-Calc.</p>
 </div>
 <section class="fontes"><h2>Fontes</h2><ul>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7929657967">TST, Ag-AIRR 375-43.2023.5.09.0026, que transcreve o critério da SDI-1 (E-ED-RR 713-03.2010.5.04.0029)</a></li>

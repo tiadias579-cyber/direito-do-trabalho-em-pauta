@@ -304,7 +304,7 @@ if (typeof document !== "undefined") {
     antiga.passos.forEach(p => { const tr = el("tr"); [intervalo(p), rotulo(p.correcao, p.c), rotulo(p.juros, p.x)].forEach(x => tr.append(el("td", x))); tb.append(tr); });
     t.append(hd, tb); s.append(t);
     const b = el("button", "Baixar memória de cálculo", "botao botao-escuro"); b.type = "button"; b.addEventListener("click", baixar); s.append(b); saida.append(s);
-    if (r.avisos.length) { const a = el("section"), ul = el("ul"); a.append(el("h3", "Pontos de atenção")); r.avisos.forEach(x => ul.append(el("li", x))); a.append(ul); saida.append(a); }
+    { const a = el("section"), ul = el("ul"); a.append(el("h3", "Pontos de atenção")); [...r.avisos, "O resultado pode ser diferente do PJe-Calc, principalmente nos juros. Antes de usar o valor em um processo, confira no PJe-Calc."].forEach(x => ul.append(el("li", x))); a.append(ul); saida.append(a); }
     if (focar) h.focus();
   }
   function baixar() {
