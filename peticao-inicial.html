@@ -28,6 +28,10 @@ permalink: /liquidacao-da-peticao-inicial/
 <div id="horarios">
 <p class="dica">Informe o horário cumprido de verdade, com o intervalo em minutos. A página calcula as horas extras, as noturnas, os intervalos e os dias de repouso trabalhados.</p>
 <div class="campos-jornada">
+<label id="campo-epoca" hidden>Horário mostrado <select name="epoca"></select></label>
+<label id="campo-de" hidden>Este horário começou em <input name="deEpoca" inputmode="numeric" placeholder="10/05/2024" data-data></label>
+</div>
+<div class="campos-jornada">
 <label>Escala <select name="escala"><option value="5x2">5x2, segunda a sexta</option><option value="6x1">6x1, segunda a sábado</option><option value="7x0">Todos os dias, sem folga</option><option value="outra">Dias e horários variados</option><option>12x36</option><option>5x1</option><option>4x2</option><option>6x2</option></select></label>
 <label id="campo-feriados">Trabalhava nos feriados? <select name="feriados"><option value="nao">Não</option><option value="sim">Sim, sem folga em troca</option></select></label>
 <label>Limite de horas por dia <input name="limiteDia" inputmode="numeric" maxlength="8" placeholder="Automático" data-hora="lim"><small>Em branco, usa o da escala.</small></label>
@@ -39,6 +43,8 @@ permalink: /liquidacao-da-peticao-inicial/
 </div>
 <div id="tabela-semana"><p class="dica">Se algum dia tinha outro horário, ajuste abaixo. Para marcar folga, apague a entrada e a saída.</p>
 <table class="semana"><thead><tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Trabalho</th></tr></thead><tbody id="semana"></tbody></table></div>
+<p class="dica">Se a jornada mudou durante o contrato, acrescente um horário para cada época.</p>
+<div class="acoes"><button type="button" id="mais-epoca" class="botao botao-claro">Acrescentar outro horário</button><button type="button" id="tira-epoca" class="botao botao-claro" hidden>Remover este horário</button></div>
 <div id="resumo-jornada" role="status"></div>
 </div>
 </div>
@@ -57,7 +63,8 @@ permalink: /liquidacao-da-peticao-inicial/
 <li><strong>O contrato:</strong> informe o salário bruto, as datas e a forma de saída. A data do ajuizamento define os cinco anos que podem ser cobrados.</li>
 <li><strong>Os pedidos:</strong> abra cada grupo e marque só o que se aplica. Os campos aparecem conforme a escolha.</li>
 <li><strong>A jornada:</strong> escolha a escala e informe entrada, saída e intervalo em minutos. O horário se repete nos dias da escala, e cada dia pode ser ajustado na tabela. Depois, marque os pedidos de jornada.</li>
-<li><strong>Meses:</strong> em branco, a conta usa todo o período dos últimos cinco anos. Para descontar férias e afastamentos, ou se o fato durou menos, informe o número de meses.</li>
+<li><strong>Jornada que mudou:</strong> clique em “Acrescentar outro horário” e informe a data em que ele começou. Cada horário vale até o começo do seguinte. A página copia o anterior, e basta ajustar o que mudou.</li>
+<li><strong>Meses:</strong> em branco, a conta usa todo o período dos últimos cinco anos. Para descontar férias e afastamentos, ou se o fato durou menos, informe o número de meses, que contam do fim do contrato para trás.</li>
 <li><strong>Resultado:</strong> a página mostra o valor de cada pedido, os reflexos e a soma. O botão copia a lista para a petição.</li>
 </ol>
 <h2>Como as horas são contadas</h2>
@@ -67,6 +74,7 @@ permalink: /liquidacao-da-peticao-inicial/
 <li>O intervalo para refeição é de uma hora quando o trabalho passa de seis horas, e de 15 minutos quando fica acima de quatro e até seis horas. A conta cobra só o tempo que faltou. O intervalo é colocado no meio da jornada.</li>
 <li>Entre um dia e outro, são contadas as horas que faltaram para completar 11 de descanso.</li>
 <li>O feriado trabalhado sem folga em troca e o dia que deveria ser de repouso são pagos em dobro e ficam separados das horas extras.</li>
+<li>Com mais de um horário, cada época é contada com o seu, dentro dos últimos cinco anos.</li>
 <li>O total por mês é uma média de todo o período, já considerados os feriados nacionais.</li>
 </ul>
 <h2>Como cada valor é calculado</h2>

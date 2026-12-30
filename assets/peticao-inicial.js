@@ -42,6 +42,7 @@ function fatorDsr(s) {
 
 /* Horas pelos horários. Um dia é { en, sa, int } em minutos; o intervalo fica no meio da jornada.
    jornada: { escala, dias: [domingo a sábado, null na folga], dia (escalas em ciclo), feriados, limiteDia }.
+   Com mais de um horário no contrato, jornada é { epocas: [jornada com "de", a data em que começou] }.
    Mesmos critérios da calculadora de horas extras: é extra o que passa do limite do dia ou, sem repetir, da semana. */
 const CICLOS = { "12x36": [1, 2], "5x1": [5, 6], "4x2": [4, 6], "6x2": [6, 8] };
 const regraEm = t => REGRAS.reduce((a, r) => r.inicio <= t ? r : a, REGRAS[0]), peso = n => n ? 8 / 7 : 1;
@@ -206,7 +207,14 @@ function caso(e) {
     const total = meses(de, x), dias = segs.reduce((t, s) => t + s.x - s.de, 0); segs.forEach(s => { s.meses = total * (s.x - s.de) / dias; });
     return { meses: total, segs };
   };
-  if (e.jornada) { const feitos = {}; c.apurar = s => feitos[s.de + "|" + s.x] ||= apurarJornada(e.jornada, s, e.semanais); }
+  if (e.jornada) {
+    const feitos = {}, l = e.jornada.epocas || [e.jornada];
+    c.horarios = l.map((j, i) => ({ ...j, de: Math.max(ini, i ? j.de : ini), x: Math.min(x, i + 1 < l.length ? l[i + 1].de : x) })).filter(j => j.x > j.de);
+    c.apurar = s => feitos[s.de + "|" + s.x] ||= c.horarios.reduce((q, j) => {
+      const de = Math.max(s.de, j.de), ate = Math.min(s.x, j.x); if (ate <= de) return q;
+      const r = apurarJornada(j, { de, x: ate }, e.semanais); for (const k in r) q[k] += r[k]; return q;
+    }, { d: 0, n: 0, noite: 0, dobra: 0, intra: 0, inter: 0, dias: 0 });
+  }
   c.divisor = s => Math.min(s.limite, e.semanais) * 5;
   c.hora = s => (sal + c.integra) / c.divisor(s);
   c.horas = p => { const l = [...new Set(p.segs.map(s => reais(c2(c.hora(s)))))]; return l.join(" e depois "); };
@@ -266,14 +274,14 @@ function liquidar(e) {
   if (itens.some(i => i.id === "fgts") && itens.some(i => i.id === "multafgts")) avisos.push("Se os depósitos do FGTS não foram feitos, o saldo estimado na multa pode contar duas vezes o mesmo valor. Informe o saldo real da conta.");
   if (itens.some(i => ["inter"].includes(i.id))) avisos.push("O TST cancelou a OJ 355 em 2025, mas decisões recentes continuam a pagar as horas que faltaram entre jornadas, sem reflexos.");
   if (c.apurar && itens.some(i => PELOS_HORARIOS[i.id])) {
-    const j = e.jornada, p = c.periodo(0), novo = c.x > utc(2026, 12, 16), soma = f => p.segs.reduce((a, s) => a + f(c.apurar(s), c), 0) / p.meses;
-    avisos.push("As horas partem do mesmo horário em todo o período, sem descontar férias, faltas e afastamentos. Para descontar, informe menos meses no pedido.");
+    const js = c.horarios, tem = f => js.some(f), nova = j => j.x > utc(2026, 12, 16), p = c.periodo(0), soma = f => p.segs.reduce((a, s) => a + f(c.apurar(s), c), 0) / p.meses;
+    avisos.push((js.length > 1 ? `A conta usou ${js.length} horários: ${js.map(j => `de ${dataBR(j.de)} a ${dataBR(j.x - DIA)}`).join("; ")}.` : "As horas partem do mesmo horário em todo o período.") + " Férias, faltas e afastamentos não foram descontados. Para descontar, informe menos meses no pedido, que contam do fim do contrato para trás.");
     const fora = Object.entries(PELOS_HORARIOS).filter(([k, x]) => !e.pedidos[k] && soma(x.qtd) >= .1).map(([, x]) => `${x.nome} (${num(soma(x.qtd))} h por mês)`);
     if (fora.length) avisos.push(`Os horários também indicam ${fora.length > 1 ? fora.slice(0, -1).join(", ") + " e " + fora[fora.length - 1] : fora[0]}, sem pedido marcado.`);
-    if (j.escala === "5x2" && !j.limiteDia && c.comExtras) avisos.push("Na escala 5x2, a conta aceita como válida a compensação do sábado, com até 8h48 por dia no contrato de 44 horas. Para pedir como extra tudo o que passa de oito horas, informe 8h no limite por dia.");
-    if (novo && ["5x1", "6x2"].includes(j.escala)) avisos.push("Desde 16/12/2026 são dois repousos por semana. Na escala informada, algumas semanas têm menos que isso, e a dobra desses dias não está na conta.");
-    if (novo && !CICLOS[j.escala] && j.dias.filter(Boolean).length > 5) avisos.push("Desde 16/12/2026 são dois repousos por semana. Sem compensação válida, o trabalho no segundo dia de repouso é pago em dobro, e a conta o separa das horas extras.");
-    if (j.escala === "12x36") avisos.push("Na 12x36, é extra só o que passa de 12 horas no plantão. Os feriados se consideram compensados (CLT, art. 59-A).");
+    if (tem(j => j.escala === "5x2" && !j.limiteDia) && c.comExtras) avisos.push("Na escala 5x2, a conta aceita como válida a compensação do sábado, com até 8h48 por dia no contrato de 44 horas. Para pedir como extra tudo o que passa de oito horas, informe 8h no limite por dia.");
+    if (tem(j => nova(j) && ["5x1", "6x2"].includes(j.escala))) avisos.push("Desde 16/12/2026 são dois repousos por semana. Na escala informada, algumas semanas têm menos que isso, e a dobra desses dias não está na conta.");
+    if (tem(j => nova(j) && !CICLOS[j.escala] && j.dias.filter(Boolean).length > 5)) avisos.push("Desde 16/12/2026 são dois repousos por semana. Sem compensação válida, o trabalho no segundo dia de repouso é pago em dobro, e a conta o separa das horas extras.");
+    if (tem(j => j.escala === "12x36")) avisos.push("Na 12x36, é extra só o que passa de 12 horas no plantão. Os feriados se consideram compensados (CLT, art. 59-A).");
   }
   if (total <= e.minimo * 2) avisos.push(`Até ${reais(e.minimo * 2)}, dois salários mínimos, o processo segue o rito sumário, com recurso restrito.`);
   else if (total <= e.minimo * 40) avisos.push(`Até ${reais(e.minimo * 40)}, 40 salários mínimos, a causa segue em regra o rito sumaríssimo. Nele, Turmas do TST limitam a condenação ao valor de cada pedido.`);
@@ -338,7 +346,32 @@ if (typeof document !== "undefined") {
   };
   const emCiclo = () => !!CICLOS[v("escala")], porHorarios = () => v("modoJornada") === "horarios";
   const preencher = () => { const usa = DA_ESCALA[v("escala")]; if (!usa) return; [0, 1, 2, 3, 4, 5, 6].forEach(k => ["en", "sa", "in"].forEach(c => { f.elements[`j${k}_${c}`].value = usa.includes(k) ? v(`jh_${c}`) : ""; })); };
+  // Épocas: a tela mostra um horário por vez; os outros ficam guardados em epocas
+  const CAMPOS_J = ["deEpoca", "escala", "feriados", "limiteDia", ...["h", 0, 1, 2, 3, 4, 5, 6].flatMap(k => ["en", "sa", "in"].map(c => `j${k}_${c}`))];
+  const epocas = [{}]; let atual = 0;
+  const guardar = () => { CAMPOS_J.forEach(n => { epocas[atual][n] = v(n); }); };
+  const abrir = i => { atual = i; CAMPOS_J.forEach(n => { f.elements[n].value = epocas[i][n]; }); };
+  const nomear = () => {
+    const s = f.elements.epoca; s.replaceChildren(...epocas.map((e, i) => new Option(`Horário ${i + 1}, ${i ? (lerData(e.deEpoca) ? "desde " + e.deEpoca : "sem data") : "do começo do contrato"}`, i))); s.value = atual;
+    $("campo-epoca").hidden = $("tira-epoca").hidden = epocas.length < 2; $("campo-de").hidden = !atual;
+  };
+  const limparJornada = () => { $("jornada").querySelectorAll("span.erro").forEach(n => n.remove()); $("jornada").querySelectorAll("[aria-invalid]").forEach(n => { n.removeAttribute("aria-invalid"); n.removeAttribute("aria-errormessage"); }); };
   function lerJornada() {
+    guardar(); const volta = atual, l = []; let erros = null, antes = lerData(v("admissao"));
+    for (let i = 0; i < epocas.length; i++) {
+      abrir(i); const j = lerHorario(), er = j.erros || [];
+      if (i) {
+        j.de = lerData(v("deEpoca")); const fim = lerData(v(v("tipo") === "andamento" ? "ajuizamento" : "saida"));
+        if (!j.de) er.unshift(["deEpoca", "Informe a data completa, como 10/05/2024."]);
+        else if (j.de <= antes) er.unshift(["deEpoca", i > 1 ? "A data precisa ser depois do começo do horário anterior." : "A data precisa ser depois da admissão."]);
+        else if (j.de > fim) er.unshift(["deEpoca", "A data precisa ser antes do fim do contrato."]);
+        antes = j.de || antes;
+      }
+      if (er.length) { erros = er; break; } l.push(j);
+    }
+    const onde = atual; abrir(volta); return erros ? { erros, onde } : { epocas: l };
+  }
+  function lerHorario() {
     const j = { escala: v("escala"), feriados: v("feriados") === "sim", dias: [], dia: null }, lim = lerHora(v("limiteDia")), erros = [];
     if (Number.isNaN(lim)) erros.push(["limiteDia", "Use o formato 08:00."]); j.limiteDia = lim || 0;
     if (emCiclo()) { const d = lerDia("h"); if (!d) erros.push(["jh_en", "Informe a entrada e a saída."]); else if (d.erro) erros.push(d.erro); else j.dia = d; }
@@ -351,11 +384,18 @@ if (typeof document !== "undefined") {
     if (j.erros) return;
     const c = caso({ salario: 1, parcelas: 0, admissao: lerData(v("admissao")), saida: lerData(v("saida")), ajuizamento: lerData(v("ajuizamento")), tipo: v("tipo"), semanais: numero(v("semanais")), minimo: 1, jornada: j });
     if (c.erros) { alvo.append(el("p", "Preencha as datas do contrato, no começo da página, para ver as horas por mês.", "dica")); return; }
-    const p = c.periodo(0), nomes = [["extras", "Horas extras"], ["repouso", "Repouso ou feriado, em dobro"], ["noturno", "Horas noturnas"], ["intra", "Intervalo para refeição não concedido"], ["inter", "Horas que faltaram entre jornadas"]];
+    const p = c.periodo(0), varios = c.horarios.length > 1, nomes = [["extras", "Horas extras"], ["repouso", "Repouso ou feriado, em dobro"], ["noturno", "Horas noturnas"], ["intra", "Intervalo para refeição não concedido"], ["inter", "Horas que faltaram entre jornadas"]];
     c.comExtras = f.elements.p_extras.checked;
-    const itens = nomes.map(([k, nome]) => [k === "noturno" && c.comExtras ? "Horas noturnas que não são extras" : nome, p.segs.reduce((a, s) => a + PELOS_HORARIOS[k].qtd(c.apurar(s), c), 0) / p.meses]).filter(([, h]) => h >= .01);
-    if (!itens.length) { alvo.append(el("p", "Pelos horários informados, não há horas a pedir.", "dica")); return; }
-    const s = linhas("Média por mês, pelos horários", itens.map(([nome, h]) => ({ nome, valor: `${num(h)} h` }))); s.append(el("p", "Marque abaixo os pedidos que quer incluir.", "dica")); alvo.append(s);
+    const media = segs => {
+      const m = segs.reduce((a, s) => a + s.meses, 0);
+      return nomes.map(([k, nome]) => [k === "noturno" && c.comExtras ? "Horas noturnas que não são extras" : nome, segs.reduce((a, s) => a + PELOS_HORARIOS[k].qtd(c.apurar(s), c), 0) / m]).filter(([, h]) => h >= .01).map(([nome, h]) => ({ nome, valor: `${num(h)} h` }));
+    };
+    const quadro = (titulo, itens) => itens.length ? linhas(titulo, itens) : [el("h3", titulo), el("p", "Não há horas a pedir.", "dica")];
+    if (varios) c.horarios.forEach(j => alvo.append(...[quadro(`Por mês, de ${dataBR(j.de)} a ${dataBR(j.x - DIA)}`, media(p.segs.map(s => ({ ...s, de: Math.max(s.de, j.de), x: Math.min(s.x, j.x) })).filter(s => s.x > s.de).map(s => ({ ...s, meses: p.meses * (s.x - s.de) / (c.x - c.ini) }))))].flat()));
+    const itens = media(p.segs);
+    if (!itens.length) { alvo.replaceChildren(el("p", "Pelos horários informados, não há horas a pedir.", "dica")); return; }
+    alvo.append(linhas(varios ? "Média por mês, em todo o período" : "Média por mês, pelos horários", itens), el("p", "Marque abaixo os pedidos que quer incluir.", "dica"));
+    if (j.epocas.length > c.horarios.length) alvo.append(el("p", "Um dos horários é anterior aos últimos cinco anos e ficou fora da conta.", "dica"));
   }
   const mostrar = () => {
     const hor = porHorarios(); $("horarios").hidden = !hor; lista.querySelectorAll("[data-manual]").forEach(l => { l.hidden = hor; });
@@ -378,7 +418,7 @@ if (typeof document !== "undefined") {
         else { o[n] = tipo[0] === "r" ? dinheiro(s) : numero(s); if (!(o[n] >= 0) || (!o[n] && n !== "d")) { falha(nome, tipo[0] === "r" ? "Informe o valor." : "Informe um número maior que zero."); ok = false; } }
       });
     }));
-    if (hor && Object.keys(pedidos).some(k => PELOS_HORARIOS[k])) { const j = lerJornada(); if (j.erros) { j.erros.forEach(([k, m]) => falha(k, m)); ok = false; } else jornada = j; }
+    if (hor && Object.keys(pedidos).some(k => PELOS_HORARIOS[k])) { const j = lerJornada(); if (j.erros) { abrir(j.onde); nomear(); mostrar(); j.erros.forEach(([k, m]) => falha(k, m)); ok = false; } else jornada = j; }
     return { ok, dados: { jornada, salario: dinheiro(v("salario")), parcelas: dinheiro(v("parcelas")) || 0, admissao: lerData(v("admissao")), saida: lerData(v("saida")), ajuizamento: lerData(v("ajuizamento")), tipo: v("tipo"), semanais: numero(v("semanais")), minimo: dinheiro(v("minimo")) || minimoEm(lerData(v("ajuizamento")) || Date.now()), honorarios: +v("honorarios"), pedidos, semValor: SEM_VALOR.filter((t, i) => f.elements["s_" + i].checked) } };
   }
   const juntar = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l[0];
@@ -420,9 +460,13 @@ if (typeof document !== "undefined") {
     if (t.dataset.data !== undefined) { const d = lerData(t.value); if (d) t.value = dataBR(d); }
     if (t.name === "ajuizamento") { const d = lerData(t.value); if (d) f.elements.minimo.value = formata(minimoEm(d)); }
     if (t.dataset.hora !== undefined && t.value.trim()) { const m = t.dataset.hora === "in" ? lerIntervalo(t.value) : lerHora(t.value); if (!Number.isNaN(m)) t.value = t.dataset.hora === "in" ? m : escreve(m); }
+    if (t.name === "epoca") { guardar(); limparJornada(); abrir(+t.value); }
     if (t.name === "escala" || /^jh_/.test(t.name)) preencher();
-    mostrar(); resumirJornada(); if (calculou) rodar(false);
+    guardar(); nomear(); mostrar(); resumirJornada(); if (calculou) rodar(false);
   });
+  const trocar = foco => { limparJornada(); nomear(); mostrar(); resumirJornada(); foco.focus(); };
+  $("mais-epoca").addEventListener("click", () => { guardar(); epocas.splice(atual + 1, 0, { ...epocas[atual], deEpoca: "" }); abrir(atual + 1); trocar(f.elements.deEpoca); });
+  $("tira-epoca").addEventListener("click", () => { epocas.splice(atual, 1); epocas[0].deEpoca = ""; abrir(Math.max(0, atual - 1)); trocar(f.elements.escala); });
   const h = new Date(), hoje = utc(h.getFullYear(), h.getMonth() + 1, h.getDate());
-  f.elements.ajuizamento.value = dataBR(hoje); f.elements.minimo.value = formata(minimoEm(hoje)); mostrar(); resumirJornada();
+  f.elements.ajuizamento.value = dataBR(hoje); f.elements.minimo.value = formata(minimoEm(hoje)); guardar(); nomear(); mostrar(); resumirJornada();
 }
