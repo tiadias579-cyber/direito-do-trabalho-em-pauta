@@ -118,7 +118,8 @@ const PEDIDOS = [
     { id: "fervenc", nome: "Férias vencidas com um terço", campos: [["q", "Períodos não pagos", "n", "1"]], calc: (c, v) => ({ valor: c.sal * v.q * 4 / 3, conta: `${num(v.q)} × ${reais(c.sal)}, mais um terço` }) },
     { id: "multafgts", nome: "Multa do FGTS sobre os depósitos do contrato", fim: true, quando: c => c.pct > 0, porque: "A multa do FGTS cabe na dispensa sem justa causa, na rescisão indireta e no acordo.", campos: [["v", "Saldo dos depósitos (R$)", "r?", "", "Em branco, estima 8% do salário por mês de contrato, com o 13º."]],
       calc: (c, v) => { const s = v.v || c.sal * .08 * c.mesesContrato * 13 / 12; return { valor: s * c.pct, conta: `${c.pct * 100}% de ${reais(c2(s))}${v.v ? "" : ", saldo estimado"}` }; } },
-    { id: "m477", nome: "Multa do art. 477, § 8º, por atraso no pagamento", fim: true, calc: c => ({ valor: c.sal, conta: "Um salário" }) },
+    { id: "m477", nome: "Multa do art. 477, § 8º, por atraso no pagamento", fim: true, campos: [["m", "Média por mês de horas extras, comissões e outras variáveis (R$)", "r?", "", "Some o que era pago com habitualidade. A multa inclui essas médias (Tema 142 do TST)."]],
+      calc: (c, v) => ({ valor: c.sal + (v.m || 0), conta: v.m ? `Um salário: ${reais(c.sal)} + ${reais(v.m)} de média das parcelas variáveis (Tema 142 do TST)` : "Um salário, sem média de parcelas variáveis" }) },
     { id: "m467", nome: "Multa do art. 467, sobre verbas incontroversas", fim: true, depois: true, calc: (c, v, r) => { const b = c2(["saldo", "aviso", "decimo", "ferprop", "fervenc", "multafgts"].reduce((a, k) => a + (r[k] || 0), 0)); return { valor: b / 2, conta: `50% de ${reais(b)}, soma das verbas do fim do contrato marcadas` }; } },
     { id: "art479", nome: "Fim antecipado do contrato a prazo (art. 479)", fim: true, campos: [["d", "Dias que faltavam", "n", ""]], calc: (c, v) => ({ valor: c.sal / 30 * v.d / 2, conta: `Metade de ${num(v.d)} dias × ${reais(c.sal)} ÷ 30` }) },
     { id: "l7238", nome: "Indenização por dispensa nos 30 dias antes da data-base", fim: true, calc: c => ({ valor: c.sal, conta: "Um salário (Lei 7.238/1984, art. 9º)" }) },
@@ -268,6 +269,7 @@ function liquidar(e) {
   const total = c2(itens.reduce((a, i) => a + (i.fora ? 0 : i.total), 0));
   if (c.prescrito) avisos.push(`As parcelas anteriores a ${dataBR(c.corte)} estão prescritas pela regra dos cinco anos e ficaram fora das contas mensais.`);
   if (!c.ativo && e.ajuizamento > somaMeses(c.fim, 24)) avisos.push("A ação passa do prazo de dois anos depois do fim do contrato. Em regra, os pedidos com valor estão prescritos.");
+  if (itens.some(i => i.id === "m477") && !e.pedidos.m477.m) avisos.push("A multa do art. 477 inclui todas as parcelas de natureza salarial, como a média de horas extras e comissões (Tema 142 do TST). Se havia parcelas variáveis, informe a média no pedido.");
   if (itens.some(i => i.id === "m467") && c.tipo === "indireta") avisos.push("O TST tem afastado a multa do art. 467 quando a rescisão indireta depende de decisão judicial.");
   if (itens.some(i => i.id === "m467") && !["saldo", "aviso", "decimo", "ferprop", "fervenc", "multafgts"].some(k => valores[k])) avisos.push("A multa do art. 467 ficou zerada porque nenhuma verba do fim do contrato foi marcada.");
   if (itens.some(i => i.id === "estab") && itens.some(i => ["aviso", "decimo", "ferprop"].includes(i.id))) avisos.push("A indenização da estabilidade e as verbas do fim do contrato podem se sobrepor em parte. Confira as datas de cada pedido.");
