@@ -14,11 +14,21 @@ advogado:
   instagram: "adv.tiagoxavier"
   telefone: "(11) 96597-8888"
   whatsapp: "5511965978888"
+# Autor nos dados que o Google e as redes sociais leem
+author:
+  name: "Tiago Xavier"
+  url: "https://www.instagram.com/adv.tiagoxavier/"
+social:
+  name: "Tiago Xavier"
+  links: ["https://www.instagram.com/adv.tiagoxavier/"]
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
   - jekyll-sitemap
 exclude: [Gemfile, Gemfile.lock, README.md, REGRAS.md, PAUTA.md, ferramentas, vendor]
 defaults:
+  - scope: {path: ""}
+    values:
+      image: {path: /assets/compartilhar.png, width: 1200, height: 630, alt: "Direito do trabalho explicado, com fontes conferidas. Tiago Xavier, OAB/SP 526.154"}
   - scope: {path: "", type: posts}
     values: {layout: post}
