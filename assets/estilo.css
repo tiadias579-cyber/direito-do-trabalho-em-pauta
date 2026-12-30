@@ -43,3 +43,6 @@ th{color:var(--elo)}th,td{text-align:left;vertical-align:top;padding:.9rem 1rem 
 .rodape{font-size:1rem}.rodape .faixa{padding-top:2.5rem;padding-bottom:3rem}
 .rodape strong{font-size:1.35rem;letter-spacing:-.015em}.rodape p{margin:.3rem 0;max-width:46rem}.rodape .nota{color:var(--suave-azul);margin-top:1.2rem}.rodape a{color:var(--papel)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.capa .autor{margin:1.25rem 0 0;font-size:1rem}.capa .autor a{color:inherit}
+.partilha{margin-top:2.5rem;font-weight:650}
+nav.leia{display:block;font-weight:500;font-size:1.125rem}.leia h2{font-size:1.3rem;margin-top:2.4rem}.leia ul{padding-left:1.2rem}
