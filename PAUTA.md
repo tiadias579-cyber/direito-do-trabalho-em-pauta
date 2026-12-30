@@ -3,6 +3,7 @@
 - [x] Fim da escala 6x1
 - [x] Prazo para pagar a rescisão
 - [x] Gravidez no contrato temporário
+- [x] Sites para encontrar bens do devedor (extra, 30/12)
 ## Calendário ligado ao Instagram (publicação lá às 9h)
 
 - [x] 30/12: salário não pode cair com a nova jornada
