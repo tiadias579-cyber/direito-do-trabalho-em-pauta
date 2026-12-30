@@ -16,7 +16,7 @@ advogado:
   whatsapp: "5511965978888"
   foto: "/assets/tiago-xavier.jpg"
 # Código da conta no GoatCounter (contagem de visitas). Vazio: sem contagem, e a política de privacidade não a menciona.
-contagem: ""
+contagem: "cltdireto"
 # Autor nos dados que o Google e as redes sociais leem
 author:
   name: "Tiago Xavier"
