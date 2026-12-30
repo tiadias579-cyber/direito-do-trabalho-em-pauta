@@ -1,0 +1,28 @@
+---
+layout: default
+title: Fale com o advogado
+description: "Contato para atendimento em Direito do Trabalho, com hora marcada. Tiago Xavier, OAB/SP 526.154, São Paulo."
+permalink: /fale-com-o-advogado/
+---
+{% capture recado %}Olá. Escrevo pela página de atendimento do blog.
+
+Nome:
+Cidade:
+Assunto (em poucas palavras):{% endcapture %}
+<div class="faixa corpo"><h1 class="titulo-pagina">Fale com o advogado</h1>
+<div class="texto">
+<p>Atendimento em Direito do Trabalho, com hora marcada, para empregados e empregadores.</p>
+<p><a class="botao botao-escuro" href="https://wa.me/{{ site.advogado.whatsapp }}?text={{ recado | strip | url_encode | replace: '+', '%20' }}">Escrever pelo WhatsApp</a></p>
+<p>O botão abre uma conversa com uma mensagem pronta. Preencha seu nome, sua cidade e o assunto antes de enviar.</p>
+<h2>Antes de escrever</h2>
+<ul>
+<li>Conte o assunto em poucas palavras. Os detalhes ficam para a conversa com o advogado.</li>
+<li>Não envie documentos, senhas ou dados de saúde na primeira mensagem.</li>
+<li>O envio da mensagem não significa contratação do advogado.</li>
+</ul>
+<h2>Outros contatos</h2>
+<p>Telefone: <a href="tel:+{{ site.advogado.whatsapp }}">{{ site.advogado.telefone }}</a></p>
+<p>E-mail: <a href="mailto:{{ site.advogado.email }}">{{ site.advogado.email }}</a></p>
+<p>{{ site.advogado.nome }}, {{ site.advogado.oab }}, {{ site.advogado.cidade }}</p>
+</div>
+</div>
