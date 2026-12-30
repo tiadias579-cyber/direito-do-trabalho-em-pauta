@@ -245,7 +245,7 @@ if (typeof document !== "undefined") {
     const fg = tabela("FGTS", r.fgts); fg.append(el("p", r.saque)); saida.append(fg);
     const p = el("section"); p.append(el("h3", "Datas"));
     const ul = el("ul");
-    ul.append(el("li", `Prazo para a empresa pagar e entregar os documentos: até ${dataBR(r.prazo)}.`));
+    ul.append(el("li", `Prazo para a empresa pagar e entregar os documentos: até ${dataBR(r.prazo)}, contado do último dia de trabalho.${r.indenizado ? " No aviso indenizado, parte das decisões do TST conta os dez dias do fim do aviso." : ""}`));
     if (r.avisoTotal) ul.append(el("li", `Aviso prévio total: ${r.avisoTotal} dias.`));
     if (r.indenizado) ul.append(el("li", `Fim do contrato com a projeção do aviso: ${dataBR(r.fimProjetado)}.`));
     p.append(ul); saida.append(p);
