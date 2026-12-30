@@ -102,7 +102,7 @@ async function buscarEmpresa(cnpj, pedir) {
 if (typeof document !== "undefined") {
   const f = document.getElementById("consulta"), saida = document.getElementById("resultado"), andamento = document.getElementById("andamento"), campo = f.elements.cnpj, botao = f.querySelector("button");
   const UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
-  const TIPOS = { E: "Empregados", R: "Trabalho rural", D: "Categoria diferenciada", S: "Servidores públicos", L: "Profissionais liberais", A: "Trabalhadores avulsos", U: "Autônomos", P: "Sindicato patronal" };
+  const TIPOS = { E: "Empregados", R: "Trabalho rural", D: "Categoria diferenciada", S: "Servidores públicos", L: "Profissionais liberais", A: "Trabalhadores avulsos", U: "Autônomos" };
   const pasta = document.currentScript.src.replace(/[^/]*$/, "sindicatos/"), guardados = {};
   const el = (t, texto, classe) => { const n = document.createElement(t); if (texto) n.textContent = texto; if (classe) n.className = classe; return n; };
   const copiado = el("p", "", "copiado"); copiado.setAttribute("role", "status");
@@ -139,7 +139,7 @@ if (typeof document !== "undefined") {
       saida.append(contas(linhas));
       if (e.situacao && e.situacao !== "ativa") saida.append(el("p", "A empresa não está ativa na Receita. Na pesquisa de documentos, procure também os não vigentes, da época do contrato."));
       if (e.publica) saida.append(el("p", "É um órgão ou entidade pública, com regras próprias. Os sindicatos indicados podem não servir."));
-    } else saida.append(el("p", "O serviço que informa os dados da empresa não respondeu. Escolha a cidade do trabalho e procure o sindicato pela atividade, ou tente o CNPJ de novo mais tarde."));
+    } else saida.append(el("p", "Não foi possível ler os dados deste CNPJ agora, e por isso o sindicato não pode ser indicado. Confira a conexão com a internet e tente de novo. Se preferir, escolha a cidade abaixo."));
 
     const local = el("div", "", "formulario local"), [lu, su] = seletor("Estado do trabalho", [["", "Escolha"], ...UFS.map(u => [u, u])], e ? e.uf : ""), [lc, sc] = seletor("Cidade do trabalho", [["", "Escolha"]]);
     local.append(lu, lc); const atividade = e ? e.cnae : "";
@@ -158,18 +158,22 @@ if (typeof document !== "undefined") {
     function listar() {
       const d = guardados[su.value]; lista.replaceChildren(); if (!d) return;
       if (sc.value === "") { lista.append(el("p", "Escolha a cidade do trabalho para ver os sindicatos.")); return; }
-      const todos = daCidade(d, +sc.value), bons = atividade ? provaveis(todos, atividade) : [];
-      if (atividade) lista.append(el("h3", bons.fracos ? "Sindicatos que podem servir" : bons.length === 1 ? "Sindicato mais provável" : bons.length ? "Sindicatos mais prováveis" : "Nenhum sindicato encontrado para essa atividade"));
-      if (atividade) { const p = el("p", "", "aviso-calculo"); p.append(el("strong", "Resultado pela atividade registrada."), ` A consulta usa só a atividade principal que a empresa declarou à Receita Federal: ${e.atividade}. Se na prática ela faz outra coisa, ou se a profissão tem sindicato próprio, o sindicato pode ser outro.`); lista.append(p); }
-      if (bons.length) { const ul = el("ul", "", "fichas"); bons.forEach(s => ul.append(ficha(s))); if (bons.fracos) lista.append(el("p", "Nenhum sindicato tem categoria igual à atividade registrada. Estes são os mais próximos.")); lista.append(ul); }
-      else if (atividade) lista.append(el("p", "Procure na lista completa abaixo. Se não houver sindicato na cidade, a categoria pode ser representada por uma federação."));
-      const det = el("details"), l = el("label", "Procurar por nome ou categoria "), q = el("input"), ul = el("ul", "", "fichas"), n = el("p"); q.type = "search"; l.append(q);
-      const caixa = el("div", "", "formulario"); caixa.append(l); det.append(el("summary", `Todos os sindicatos com registro na cidade (${todos.length})`), caixa, n, ul); det.open = !bons.length;
-      const filtrar = () => {
-        const t = plano(q.value).split(/\s+/).filter(Boolean), r = todos.filter(s => { const x = plano(s[0] + " " + s[1]); return t.every(y => x.includes(y)); });
-        ul.replaceChildren(...r.slice(0, 30).map(ficha)); n.textContent = r.length > 30 ? `Mostrando 30 de ${r.length}. Digite uma palavra para reduzir a lista.` : r.length ? "" : "Nada encontrado com essas palavras.";
-      };
-      q.addEventListener("input", filtrar); det.addEventListener("toggle", () => { if (det.open && !ul.children.length) filtrar(); }); lista.append(det);
+      const todos = daCidade(d, +sc.value).filter(s => s[2] !== "P"), bons = atividade ? provaveis(todos, atividade) : [], cidade = minusculas(d.cidades[+sc.value]);
+      if (bons.length) {
+        const ul = el("ul", "", "fichas"), outros = bons.slice(1);
+        lista.append(el("h3", bons.fracos ? `Sindicato mais próximo da atividade em ${cidade}` : `Sindicato da atividade registrada em ${cidade}`));
+        if (bons.fracos) lista.append(el("p", "Nenhum sindicato tem categoria igual à atividade registrada. Este é o mais próximo."));
+        ul.append(ficha(bons[0])); lista.append(ul);
+        if (outros.length) { const det = el("details"), u = el("ul", "", "fichas"); outros.forEach(s => u.append(ficha(s))); det.append(el("summary", outros.length === 1 ? "Outro sindicato possível" : `Outros sindicatos possíveis (${outros.length})`), u); lista.append(det); }
+        const p = el("p", "", "aviso-calculo"); p.append(el("strong", "Resultado pela atividade registrada."), ` A consulta usa só a atividade principal que a empresa declarou à Receita Federal: ${e.atividade}. Se na prática ela faz outra coisa, ou se a profissão tem sindicato próprio, o sindicato pode ser outro.`); lista.append(p);
+      } else {
+        const l = el("label", "Palavra da categoria "), q = el("input"), ul = el("ul", "", "fichas"), n = el("p"), caixa = el("div", "", "formulario"); q.type = "search"; q.placeholder = "Exemplo: hoteleiro"; l.append(q); caixa.append(l);
+        lista.append(el("h3", atividade ? "Nenhum sindicato encontrado para essa atividade" : "Procure pela atividade"), el("p", atividade ? "A categoria pode ser representada por uma federação ou estar registrada com outro nome. Procure por uma palavra." : "Sem os dados do CNPJ, digite uma palavra que descreva a atividade da empresa."), caixa, n, ul);
+        q.addEventListener("input", () => {
+          const t = plano(q.value).split(/\s+/).filter(x => x.length > 2), r = t.length ? todos.filter(s => { const x = semExcecao(s[0]) + " " + semExcecao(s[1]); return t.every(y => x.includes(y)); }) : [];
+          ul.replaceChildren(...r.slice(0, 15).map(ficha)); n.textContent = r.length > 15 ? `Mostrando 15 de ${r.length}. Digite mais uma palavra.` : r.length || !t.length ? "" : "Nada encontrado com essas palavras.";
+        });
+      }
       const [ano, mes] = d.mes.split("-"); lista.append(el("p", `Lista do Ministério do Trabalho de ${mes}/${ano}. Sindicatos criados ou alterados depois não aparecem.`, "nota-lista"));
     }
     su.addEventListener("change", () => cidades()); sc.addEventListener("change", listar); cidades(e && e.cidade);

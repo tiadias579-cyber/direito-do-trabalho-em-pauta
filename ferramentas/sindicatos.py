@@ -1,4 +1,4 @@
-"""Gera assets/sindicatos/UF.json com os sindicatos de cada estado.
+"""Gera assets/sindicatos/UF.json com os sindicatos de trabalhadores de cada estado.
 Fonte: planilha do CNES (Ministério do Trabalho), em
 https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-de-entidades-sindicais (licença PDDL, uso livre).
 Uso: baixar a planilha em outra pasta e rodar  python3 ferramentas/sindicatos.py planilha.xlsx AAAA-MM
@@ -22,10 +22,10 @@ def main(arquivo, mes):
     indice = {uf: {norm(c): i for i, c in enumerate(v)} for uf, v in cidades.items()}
     saida = {uf: [] for uf in UFS.values()}; perdidos = {}; sem_base = 0; outros = {}
     for r in regs:
-        if r["Grau"] != "Sindicato" or r["Cadastro"] != "Ativo": continue
+        if r["Grau"] != "Sindicato" or r["Cadastro"] != "Ativo" or r["Grupo"] != "Trabalhador": continue
         base = str(r["Base Territorial"] or ""); partes = re.split(r"\*([^*]+)\*", base)
         if len(partes) < 3: sem_base += 1; continue
-        classe = "P" if r["Grupo"] == "Empregador" else CLASSES.get(r["Classe"], "E")
+        classe = CLASSES.get(r["Classe"], "E")
         for nome_uf, lista in zip(partes[1::2], partes[2::2]):
             alvo = list(UFS.values()) if norm(nome_uf) in ("NACIONAL", "BRASIL") else [UFS.get(nome_uf.strip())]
             if alvo == [None]: outros[nome_uf] = outros.get(nome_uf, 0) + 1; continue
