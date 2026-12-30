@@ -64,8 +64,15 @@ function calcular(e) {
   else if (fim < lerData(TABELAS.dataMinima) || fim > lerData(TABELAS.dataMaxima))
     erros.push(["saida", `Informe uma data entre ${dataBR(lerData(TABELAS.dataMinima))} e ${dataBR(lerData(TABELAS.dataMaxima))}. As tabelas de desconto usadas aqui valem para esse período.`]);
   if (fim < adm) erros.push(["saida", "O último dia de trabalho não pode ser anterior à admissão."]);
-  const termo = lerData(e.termo);
-  if (e.tipo === "antecipada" && !(termo > fim)) erros.push(["termo", "Informe a data prevista para o fim do contrato, posterior ao último dia de trabalho."]);
+  // Contrato a prazo: com cláusula assecuratória exercida, valem as regras do prazo indeterminado (CLT, art. 481)
+  const aPrazo = e.contrato === "experiencia" || e.contrato === "determinado";
+  const antesDoFim = aPrazo && ["semjusta", "pedido", "indireta"].includes(e.tipo);
+  const regraPrazo = aPrazo && e.clausula !== "sim";
+  const termo = e.tipo === "termo" ? fim : antesDoFim ? lerData(e.termo) : NaN;
+  if (antesDoFim && !e.clausula) erros.push(["clausula", "Informe se o contrato tem a cláusula assecuratória."]);
+  if (antesDoFim && isNaN(termo)) erros.push(["termo", "Informe a data prevista para o fim do contrato."]);
+  else if (antesDoFim && termo === fim) erros.push(["termo", "Se o contrato acabou na data prevista, escolha essa opção em “Como o contrato terminou”."]);
+  else if (antesDoFim && termo < fim) erros.push(["termo", "O trabalho continuou depois da data prevista. Nesse caso, em regra, o contrato passa a ser por prazo indeterminado: mude o tipo de contrato."]);
   if (erros.length) return { erros };
 
   const x = fim + DIA, a = ano(fim), rem = e.salario + (e.media || 0);
@@ -73,7 +80,7 @@ function calcular(e) {
   if ((e.vencidas || 0) > anos)
     return { erros: [["vencidas", anos ? `Pelo tempo de contrato, há no máximo ${anos} período(s) completo(s) de férias.` : "Com menos de um ano de contrato ainda não há período completo de férias. Deixe zero."]] };
 
-  const comAviso = ["semjusta", "indireta", "acordo"].includes(e.tipo);
+  const comAviso = !regraPrazo && ["semjusta", "indireta", "acordo"].includes(e.tipo);
   const justa = e.tipo === "justacausa";
   const avisoTotal = 30 + 3 * Math.min(20, anos);
   const cumprido = e.aviso === "trabalhado" ? Math.min(avisoTotal, e.diasAviso ?? 30) : 0;
@@ -124,9 +131,10 @@ function calcular(e) {
     por(verbas, "Um terço das férias proporcionais", rem / 12 * (trab + extra) / 3, `${R(centavos(v1 + v2))} ÷ 3`);
   }
 
-  // Contrato a prazo encerrado antes pelo empregador
-  if (e.tipo === "antecipada") {
-    const faltam = (termo - fim) / DIA;
+  // Contrato a prazo sem cláusula, encerrado antes pela empresa ou por falta grave dela (CLT, art. 479)
+  const antecipada = regraPrazo && ["semjusta", "indireta"].includes(e.tipo);
+  const faltam = (termo - fim) / DIA;
+  if (antecipada) {
     por(verbas, "Indenização pelo fim antecipado", rem / 30 * faltam / 2, `Metade da remuneração dos ${faltam} dias que faltavam`);
   }
 
@@ -137,7 +145,7 @@ function calcular(e) {
   por(descontos, "Imposto de renda sobre o 13º", irrf(decimo, inss13, e.dependentes || 0), "Cálculo separado do salário");
   const adiantado = e.decimo === "primeira" && !justa ? Math.min(e.primeira || 0, decimo) : 0;
   por(descontos, "Primeira parcela do 13º já recebida", adiantado, "Valor informado");
-  if (e.tipo === "pedido" && e.avisoPedido === "naocumprido")
+  if (e.tipo === "pedido" && !regraPrazo && e.avisoPedido === "naocumprido")
     por(descontos, "Aviso prévio não cumprido", e.salario / 30 * Math.min(30, e.diasFaltantes ?? 30), `${Math.min(30, e.diasFaltantes ?? 30)} dias de salário`);
 
   const soma = l => centavos(l.reduce((s, i) => s + i.valor, 0));
@@ -155,10 +163,10 @@ function calcular(e) {
   const depTotal = centavos(.08 * (saldo + aviso + Math.max(0, decimo - adiantado)));
   fgts.push({ nome: estimado ? "Saldo da conta (estimado)" : "Saldo da conta (informado)", valor: conta, conta: estimado ? "8% da remuneração atual por mês de contrato, sem juros nem correção" : "Até o mês anterior à saída" });
   fgts.push({ nome: "Depósito sobre a rescisão", valor: depTotal, conta: "8% sobre saldo de salário, aviso indenizado e 13º" });
-  const pct = { semjusta: .4, indireta: .4, antecipada: .4, acordo: .2 }[e.tipo] || 0;
+  const pct = { semjusta: .4, indireta: .4, acordo: .2 }[e.tipo] || 0;
   const multa = centavos((conta + depTrab) * pct);
   if (pct) fgts.push({ nome: `Multa de ${pct * 100}%`, valor: multa, conta: "Sem contar a projeção do aviso indenizado" });
-  const saque = { semjusta: "Permite o saque do FGTS, com a multa.", indireta: "Permite o saque do FGTS, com a multa.", antecipada: "Permite o saque do FGTS, com a multa.",
+  const saque = { semjusta: "Permite o saque do FGTS, com a multa.", indireta: "Permite o saque do FGTS, com a multa.",
     acordo: "Permite o saque de até 80% do saldo do FGTS. Não dá direito ao seguro-desemprego.", termo: "Permite o saque do FGTS, sem multa.",
     pedido: "O saldo continua na conta do FGTS, sem saque imediato por esse motivo.", justacausa: "O saldo continua na conta do FGTS, sem saque imediato por esse motivo." }[e.tipo];
 
@@ -167,7 +175,15 @@ function calcular(e) {
   if (justa) avisos.push("Na justa causa, o TST tem afastado o 13º e as férias proporcionais, e por isso eles não entraram na conta. O tema será decidido pelo TST em recurso repetitivo (Tema 96), e há tribunal regional que reconhece essas parcelas.");
   if (e.tipo === "indireta") avisos.push("Se a empresa não reconhece a falta grave, a rescisão indireta depende de decisão da Justiça do Trabalho.");
   if (e.tipo === "acordo" && indenizado) avisos.push("No acordo, a conta usa o aviso prévio inteiro para a projeção de férias e 13º e paga metade do seu valor. Há cálculos que projetam só a metade dos dias.");
-  if (["termo", "antecipada"].includes(e.tipo)) avisos.push("Se o contrato a prazo tiver cláusula que permita a saída antecipada das duas partes, e ela for usada, valem as regras do contrato sem prazo, com aviso prévio.");
+  if (antesDoFim && e.clausula === "sim") avisos.push("Com a cláusula assecuratória, a saída antecipada segue as regras do prazo indeterminado: há aviso prévio e não se aplica a indenização pela metade dos dias que faltavam (CLT, art. 481, e Súmula 163 do TST).");
+  if (antecipada) {
+    avisos.push("Sem a cláusula assecuratória, não há aviso prévio. A empresa paga metade da remuneração dos dias que faltavam (CLT, art. 479).");
+    avisos.push("O TST admite somar a multa de 40% do FGTS a essa indenização, e a conta segue esse entendimento. Há decisões de tribunais regionais em sentido contrário.");
+  }
+  if (e.tipo === "pedido" && regraPrazo) avisos.push(`Sem a cláusula assecuratória, não há desconto de aviso prévio. A empresa pode cobrar indenização pela saída antecipada se provar prejuízo, limitada, neste caso, a ${R(centavos(rem / 30 * faltam / 2))} (CLT, art. 480). Esse valor não foi descontado.`);
+  if (antesDoFim && e.clausula === "naosei") avisos.push("A conta foi feita como se não houvesse a cláusula. Se o contrato tiver a cláusula, o resultado muda: confira o documento e refaça.");
+  if (e.contrato === "experiencia" && (termo - adm) / DIA + 1 > 90) avisos.push("O contrato de experiência não pode passar de 90 dias, já contada a prorrogação. Acima disso, em regra, vale como contrato por prazo indeterminado, e a conta deve ser refeita.");
+  if (e.contrato === "determinado" && termo + DIA > somaMeses(adm, 24)) avisos.push("O contrato por prazo determinado da CLT tem limite de dois anos. Acima disso, em regra, vale como contrato por prazo indeterminado, e a conta deve ser refeita.");
   if (desc > bruto) avisos.push("Os descontos passaram do valor das verbas. A lei limita a compensação na rescisão a um mês de remuneração.");
   if (pct || e.tipo === "termo") avisos.push("Quem aderiu ao saque-aniversário do FGTS segue regra própria para sacar o saldo.");
 
@@ -189,9 +205,15 @@ if (typeof document !== "undefined") {
   const v = n => f.elements[n].value, inteiro = n => { const k = parseInt(v(n), 10); return isNaN(k) ? undefined : Math.max(0, k); };
   const el = (tag, texto, classe) => { const n = document.createElement(tag); if (texto) n.textContent = texto; if (classe) n.className = classe; return n; };
 
-  const mostrar = () => f.querySelectorAll("[data-se]").forEach(b => {
+  const mostrar = () => {
+    const tipos = f.elements.tipo, aPrazo = v("contrato") !== "indeterminado";
+    for (const o of tipos.options) o.hidden = o.disabled = o.dataset.contrato ? (o.dataset.contrato === "prazo") !== aPrazo : false;
+    if (tipos.selectedOptions[0]?.disabled ?? true) tipos.value = "semjusta";
+    f.elements.regra.value = aPrazo && v("clausula") !== "sim" ? "prazo" : "comum";
+    f.querySelectorAll("[data-se]").forEach(b => {
     b.hidden = !b.dataset.se.split(";").every(c => { const [campo, ops] = c.split("="); return ops.split(",").includes(v(campo)); });
-  });
+    });
+  };
   const tabela = (titulo, itens, rotuloTotal, total) => {
     const s = el("section"); s.append(el("h3", titulo));
     const dl = el("dl", "", "contas");
@@ -202,7 +224,7 @@ if (typeof document !== "undefined") {
   };
   let calculou = false;
   function rodar(focar) {
-    const r = calcular({ tipo: v("tipo"), admissao: v("admissao"), saida: v("saida"), termo: v("termo"), salario: dinheiro(v("salario")), media: dinheiro(v("media")),
+    const r = calcular({ contrato: v("contrato"), clausula: v("clausula"), tipo: v("tipo"), admissao: v("admissao"), saida: v("saida"), termo: v("termo"), salario: dinheiro(v("salario")), media: dinheiro(v("media")),
       aviso: v("aviso"), diasAviso: inteiro("diasAviso"), avisoPedido: v("avisoPedido"), diasFaltantes: inteiro("diasFaltantes"),
       vencidas: inteiro("vencidas"), decimo: v("decimo"), primeira: dinheiro(v("primeira")), dependentes: inteiro("dependentes"), fgts: dinheiro(v("fgts")) });
     f.querySelectorAll(".erro").forEach(n => n.remove());
