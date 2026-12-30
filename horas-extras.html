@@ -6,7 +6,7 @@ permalink: /calculadora-de-horas-extras/
 ---
 <div class="faixa corpo calc"><h1 class="titulo-pagina">Calculadora de horas extras</h1>
 <div class="texto">
-<p>Estime o valor das horas extras de um mês, pela regra de antes ou de depois de 16/12/2026.</p>
+<p>Estime as horas extras de um mês e os reflexos em repouso, 13º, férias, aviso prévio e FGTS, pela regra de antes ou de depois de 16/12/2026.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
@@ -30,6 +30,24 @@ permalink: /calculadora-de-horas-extras/
 <label class="largo">As horas extras são habituais? <select name="habituais"><option value="sim">Sim, acontecem com frequência</option><option value="nao">Não, foram eventuais</option></select><small>As horas habituais entram no cálculo do repouso semanal, do 13º, das férias e do aviso prévio.</small></label>
 <label>O contrato terminou? <select name="fim"><option value="nao">Não, ou de outra forma</option><option value="indenizado">Sem justa causa, aviso indenizado</option><option value="trabalhado">Sem justa causa, aviso trabalhado</option><option value="acordo">Acordo, aviso indenizado</option></select><small>Define os reflexos no aviso prévio e na multa do FGTS. Na rescisão indireta, use a dispensa sem justa causa.</small></label>
 <label data-se="fim=indenizado,acordo">Dias de aviso prévio <input type="number" name="diasAviso" min="30" max="90" value="30"><small>São 30 dias, com mais 3 por ano completo de contrato.</small></label>
+</fieldset>
+<fieldset><legend>As horas</legend>
+<label class="largo">Como quer informar <select name="modo"><option value="total">Total de horas do mês</option><option value="dias">Horário de cada dia, em planilha</option></select></label>
+</fieldset>
+<fieldset id="habitual" data-se="modo=dias"><legend>Escala e horário habitual</legend>
+<label>Escala <select name="escala"><option>5x2</option><option>6x1</option><option>12x36</option><option>5x1</option><option>4x2</option><option>6x2</option><option value="outra">Outra, ou sem escala fixa</option></select></label>
+<label data-se="escala=12x36,5x1,4x2,6x2">Primeiro dia de trabalho no mês <input type="number" name="primeiro" min="1" max="31" value="1"><small>O dia em que começa um ciclo da escala.</small></label>
+<label>Limite de horas por dia <input name="limiteDia" inputmode="numeric" maxlength="8"><small id="limite-auto"></small></label>
+<div class="horario largo"><label>Entrada <input name="h0" inputmode="numeric" maxlength="8" placeholder="08:00"></label><label>Saída <input name="h1" inputmode="numeric" maxlength="8" placeholder="12:00"></label><label>Entrada <input name="h2" inputmode="numeric" maxlength="8" placeholder="13:00"></label><label>Saída <input name="h3" inputmode="numeric" maxlength="8" placeholder="17:00"></label></div>
+<div class="largo"><button type="button" id="preencher" class="botao botao-escuro">Preencher a planilha</button><small>O preenchimento é opcional e substitui o que já estiver na planilha deste mês. Sem ele, digite direto nos dias.</small></div>
+</fieldset>
+<fieldset data-se="modo=dias"><legend>Planilha do mês</legend>
+<div class="largo">
+<p class="dica">Digite 0800 ou 08:00. Dá para colar horários copiados do Excel. Os dias em cinza são do mês anterior e servem só para fechar a semana.</p>
+<div class="acoes"><button type="button" id="baixar" class="botao botao-claro">Baixar planilha</button><label class="botao botao-claro">Carregar planilha preenchida<input type="file" id="arquivo" accept=".csv,text/csv" class="oculto"></label></div>
+<p id="recado" role="status"></p>
+<table class="planilha"><thead><tr><th>Dia</th><th>Tipo</th><th>Entrada</th><th>Saída</th><th>Entrada</th><th>Saída</th><th>Extras</th></tr></thead><tbody id="dias"></tbody></table>
+</div>
 </fieldset>
 <fieldset id="periodo0"><legend>Horas do mês</legend>
 <label>Horas extras diurnas <input name="diurnas0" inputmode="text"><small>Use 10,5 ou 10:30. Não inclua as horas dos campos seguintes.</small></label>
@@ -59,6 +77,9 @@ permalink: /calculadora-de-horas-extras/
 <h2>O que a conta considera</h2>
 <ul>
 <li>A hora normal inclui o salário e as parcelas salariais fixas, divididos pelo divisor do período.</li>
+<li>Na planilha, é extra o que passa do limite do dia ou, sem contar duas vezes, do limite da semana, de segunda a domingo. Variações de até dez minutos por dia não contam.</li>
+<li>O limite automático por dia na escala 5x2 é de 8h48 até 15/12/2026, com compensação do sábado, e de 8h24 depois.</li>
+<li>Na 6x1, depois de 16/12/2026, a planilha marca o sábado como segundo repouso. Se uma norma coletiva prevê compensação, troque o tipo do dia.</li>
 <li>O adicional noturno entra na base da hora extra noturna, e cada hora noturna tem 52 minutos e 30 segundos.</li>
 <li>O trabalho em dia de repouso ou feriado, sem folga compensatória, é pago em dobro, além do repouso já incluído no salário mensal.</li>
 <li>O reflexo no repouso semanal segue a regra de cada período e não inclui o valor pago em dobro.</li>
@@ -69,19 +90,19 @@ permalink: /calculadora-de-horas-extras/
 <h2>O que fica de fora</h2>
 <ul>
 <li>INSS e imposto de renda. Os valores são brutos.</li>
-<li>Escala 12x36, bancários, petroleiros, trabalho rural e outras categorias com regras próprias.</li>
+<li>Bancários, petroleiros, trabalho rural e outras categorias com regras próprias.</li>
 <li>Quem recebe por comissão. Sobre as comissões é devido só o adicional, com outro divisor (Súmula 340 do TST).</li>
 <li>Banco de horas e compensação de jornada, que podem afastar o pagamento.</li>
 <li>Adicional noturno do trabalho em dia de repouso.</li>
 <li>Juros, correção e prescrição. Em regra, só podem ser cobradas na Justiça as parcelas dos últimos cinco anos, com ação proposta até dois anos após o fim do contrato.</li>
 </ul>
-<p>Variações de até cinco minutos em cada marcação de ponto, no limite de dez minutos por dia, não contam como hora extra. O resultado é uma estimativa e pode ser diferente do holerite. Para as verbas do fim do contrato, use a <a href="{{ '/calculadora-de-rescisao/' | relative_url }}">calculadora de rescisão</a>.</p>
+<p>Os arquivos baixados e carregados ficam no seu aparelho. O resultado é uma estimativa e pode ser diferente do holerite. Para as verbas do fim do contrato, use a <a href="{{ '/calculadora-de-rescisao/' | relative_url }}">calculadora de rescisão</a>.</p>
 </div>
 <section class="fontes"><h2>Fontes</h2><ul>
 <li><a href="https://legis.senado.leg.br/norma/44184944/publicacao/44189027">Emenda Constitucional nº 141/2026, jornada e repouso semanal</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/stf/7876256862">STF, ADI 8.041, medida cautelar, jornada de 8h24 na fase de 42 horas</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/stf/7981096177">STF, ADI 8.065, que transcreve o Decreto nº 13.173/2026 e a Portaria MTE nº 2.041/2026</a></li>
-<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 58, 59, 64, 73, 484-A e 487</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 58, 59, 59-A, 59-B, 64, 73, 484-A e 487</a></li>
 <li><a href="https://www.planalto.gov.br/ccivil_03/leis/l0605.htm">Lei nº 605/1949, arts. 7º e 9º, repouso semanal</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-264-do-tst/1431370293">TST, Súmula 264, cálculo da hora extra</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-431-do-tst/1431370430">TST, Súmula 431, divisor 200 na jornada de 40 horas</a></li>
@@ -89,6 +110,10 @@ permalink: /calculadora-de-horas-extras/
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-139-do-tst/1431365832">TST, Súmula 139, adicional de insalubridade</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-4/7459586121">TRT da 4ª Região, processo 0020967-97.2023.5.04.0010, que aplica a OJ 97 do TST, adicional noturno</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/1720353337">TST, RR 1001558-41.2017.5.02.0445, hora noturna reduzida nas horas extras</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-60-do-tst/1431365324">TST, Súmula 60, trabalho noturno prorrogado</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7930454270">TST, Ag-AIRR 802-02.2022.5.09.0008, limite diário e semanal sem cumulação</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/3186076005">TST, Ag-AIRR 766-84.2022.5.12.0014, art. 59-A da CLT na escala 12x36</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7210303770">TST, RR 10794-90.2022.5.03.0005, divisor na escala 12x36</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-146-do-tst/1431369392">TST, Súmula 146, trabalho em domingos e feriados</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/4723356283">TST, RRAg 0020154-89.2022.5.04.0015, que reafirma a Súmula 172, reflexo no repouso</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-1/8002148882">TRT da 1ª Região, processo 0100088-58.2026.5.01.0462, reflexo por dias úteis, domingos e feriados</a></li>
