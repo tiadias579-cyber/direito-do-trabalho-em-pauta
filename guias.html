@@ -1,0 +1,12 @@
+---
+layout: default
+title: Guias para o trabalhador
+description: "Guia da demissão, lista de documentos para imprimir e dúvidas frequentes sobre direitos do trabalhador, com a base legal."
+permalink: /guias/
+sem_telefone: true
+---
+<div class="faixa corpo"><h1 class="titulo-pagina">Guias para o trabalhador</h1>
+<div class="texto">
+{% for par in site.data.guias %}{% assign g = par[1] %}<h2><a href="{{ g.url | relative_url }}">{{ g.nome }}</a></h2>
+<p>{{ g.resumo }}</p>
+{% endfor %}</div></div>

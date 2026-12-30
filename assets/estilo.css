@@ -105,3 +105,13 @@ nav.leia{display:block;font-weight:500;font-size:1.125rem}.leia h2{font-size:1.3
 .abre{font-size:1.3rem;line-height:1.55}.nota-curta{border-top:3px solid var(--azul);margin-top:2.6rem;padding-top:1.3rem;scroll-margin-top:1rem}.corpo .nota-curta h2{font-size:clamp(1.4rem,3vw,1.75rem);margin:.4rem 0 1rem}
 .nota-curta .data,.novas-inicio .data{font-size:1rem;font-weight:600;color:var(--suave);margin:0}.nota-curta .origem{font-size:1rem;color:var(--suave)}
 .novas-inicio{padding-top:3.5rem}.novas-inicio h2{font-size:clamp(1.8rem,4vw,2.6rem)}.novas-inicio ul{list-style:none;margin:1.6rem 0 1.4rem;padding:0;max-width:52rem}.novas-inicio li{border-top:3px solid var(--linha);padding:1rem 0 1.1rem}.novas-inicio li a{font-size:1.25rem;font-weight:700;line-height:1.3;color:var(--azul);text-decoration-color:var(--laranja)}.novas-inicio li a:hover{color:var(--elo)}
+.guias-inicio ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.texto .conta{margin-top:1.8rem}
+.escolha{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:2rem 0 1rem}.escolha label{flex:1 1 16rem}.escolha button{margin:0}
+.marcar{list-style:none;padding:0}.corpo .marcar li{margin:0;border-bottom:1px solid var(--linha)}.marcar label{display:flex;gap:.8rem;align-items:flex-start;padding:.7rem 0;cursor:pointer;line-height:1.45}.marcar input{flex:none;width:1.4rem;height:1.4rem;margin:.1rem 0 0;accent-color:var(--azul)}.marcar input:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+.anotar dt{font-weight:600}.anotar dd{margin:0 0 1rem;height:2.4rem;border-bottom:1px solid var(--suave)}.so-imprimir{display:none}
+.indice{display:block;font-weight:500;font-size:1.05rem}.corpo .indice h2{font-size:1.15rem;margin:1.6rem 0 .4rem;letter-spacing:0}.indice ul{padding-left:1.2rem;margin:0}
+.respostas h3{font-size:1.3rem;line-height:1.25;margin:2.4rem 0 .6rem;scroll-margin-top:1.5rem}.respostas p{margin:.6rem 0}.base{font-size:.95rem;color:var(--suave)}
+@media print{.topo,.rodape,.pular,.nao-imprimir{display:none!important}body{background:#fff;font-size:10.5pt;line-height:1.35}.faixa{max-width:none;padding:0}.corpo>*{max-width:none}
+.imprimir .titulo-pagina{font-size:20pt;margin:0 0 .4rem}.imprimir .corpo h2,.imprimir h2{font-size:13pt;margin:1rem 0 .2rem;break-after:avoid}.imprimir .texto>p:first-child{font-size:10.5pt}.imprimir .marcar label{padding:.28rem 0}.imprimir .marcar input{width:1rem;height:1rem}.imprimir .marcar li{break-inside:avoid}
+.imprimir .so-imprimir{display:block}.anotar{break-inside:avoid}.anotar dd{height:1.9rem;margin-bottom:.5rem}p.so-imprimir{margin-top:1rem;font-size:9pt}}

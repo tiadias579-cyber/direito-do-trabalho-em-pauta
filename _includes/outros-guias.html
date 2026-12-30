@@ -1,0 +1,3 @@
+<nav class="leia" aria-label="Outros guias"><h2>Outros guias</h2><ul>
+{% for par in site.data.guias %}{% assign g = par[1] %}{% if g.url != page.url %}<li><a href="{{ g.url | relative_url }}">{{ g.nome }}</a></li>
+{% endif %}{% endfor %}</ul></nav>

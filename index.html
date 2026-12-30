@@ -13,7 +13,12 @@ layout: default
 {% for n in notas limit:3 %}<li><p class="data">{{ n.tipo }}, {% include data.html d=n.date %}</p><a href="{{ '/noticias/' | relative_url }}#{{ n.slug }}">{{ n.title }}</a></li>
 {% endfor %}</ul>
 <p><a href="{{ '/noticias/' | relative_url }}">Ver todas as notícias</a></p></section>
-{% endif %}<section class="faixa contas-inicio" aria-labelledby="calculadoras"><h2 id="calculadoras">Calculadoras</h2>
+{% endif %}<section class="faixa contas-inicio guias-inicio" aria-labelledby="guias"><h2 id="guias">Guias para o trabalhador</h2>
+<p>Páginas fixas para consultar, imprimir e compartilhar.</p>
+<ul>
+{% for par in site.data.guias %}{% assign g = par[1] %}<li><a href="{{ g.url | relative_url }}"><strong>{{ g.nome }}</strong><span>{{ g.resumo }}</span></a></li>
+{% endfor %}</ul></section>
+<section class="faixa contas-inicio" aria-labelledby="calculadoras"><h2 id="calculadoras">Calculadoras</h2>
 <p>As contas são feitas no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
 <ul>
 {% for par in site.data.calculadoras %}{% assign c = par[1] %}<li><a href="{{ c.url | relative_url }}"><strong>{{ c.nome }}</strong><span>{{ c.resumo }}</span></a></li>

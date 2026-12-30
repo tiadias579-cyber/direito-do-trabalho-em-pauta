@@ -1,0 +1,17 @@
+# Guias para o trabalhador: aparecem na página inicial, em Guias (menu) e no fim dos próprios guias.
+# "calculadoras" (chaves de calculadoras.yml): o guia também aparece nessas calculadoras e nos textos ligados a elas.
+demissao:
+  nome: "Fui demitido, e agora?"
+  url: /fui-demitido-e-agora/
+  resumo: "O passo a passo depois da dispensa: prazos, verbas, FGTS, seguro-desemprego e o que conferir."
+  calculadoras: [rescisao, seguro-desemprego, prescricao]
+documentos:
+  nome: "Documentos para separar"
+  url: /documentos-para-separar/
+  resumo: "Listas para imprimir e marcar: rescisão, horas extras, acidente ou doença e trabalho sem registro."
+  calculadoras: [horas-extras]
+duvidas:
+  nome: "Dúvidas frequentes"
+  url: /duvidas-frequentes/
+  resumo: "Respostas curtas sobre demissão, salário, FGTS e ação trabalhista, cada uma com a base legal."
+  calculadoras: []

@@ -1,0 +1,102 @@
+---
+layout: default
+title: "Documentos para separar antes de falar com um advogado"
+description: "Listas para imprimir e marcar, conforme o caso: rescisão, horas extras, acidente ou doença do trabalho e trabalho sem registro."
+permalink: /documentos-para-separar/
+sem_telefone: true
+listas:
+  - id: rescisao
+    nome: "Rescisão"
+    itens:
+      - "Aviso prévio, carta de dispensa ou pedido de demissão"
+      - "Termo de rescisão, mesmo sem assinatura"
+      - "Comprovante do pagamento da rescisão, com a data"
+      - "Exame médico demissional (ASO)"
+      - "Extrato do FGTS que mostre o depósito da multa"
+      - "Mensagens e e-mails sobre a saída"
+      - "Advertências e suspensões, se houve justa causa"
+      - "Exame de gravidez, atestados ou laudos, se havia gravidez ou doença na data da saída"
+  - id: horas
+    nome: "Horas extras"
+    itens:
+      - "Espelhos ou cartões de ponto"
+      - "Escalas de trabalho e de folga, principalmente as posteriores a 16/12/2026"
+      - "Holerites que mostrem horas extras, adicional noturno ou banco de horas"
+      - "Acordo de compensação ou de banco de horas"
+      - "Anotação sua dos horários reais: entrada, intervalo, saída e dias da semana"
+      - "Mensagens de trabalho enviadas fora do horário"
+      - "Outros registros de horário, como bilhete de transporte, aplicativo de corrida ou acesso ao prédio"
+  - id: acidente
+    nome: "Acidente ou doença do trabalho"
+    itens:
+      - "Comunicação de Acidente de Trabalho (CAT)"
+      - "Atestados, laudos, exames e receitas, em ordem de data"
+      - "Prontuário do hospital ou da clínica que fez o atendimento"
+      - "Cartas de concessão ou de negativa do INSS e laudos da perícia"
+      - "Exames ocupacionais (ASO) de admissão, periódicos, de retorno e de saída"
+      - "Fotos do local, da máquina ou da lesão, com a data"
+      - "Recibos de remédios, consultas, transporte e tratamento"
+      - "Descrição das tarefas que você fazia e de como o acidente aconteceu ou a doença começou"
+    nota: "Se a empresa não emitiu a CAT, ela pode ser feita pelo próprio trabalhador, por dependentes, pelo sindicato, pelo médico que atendeu ou por autoridade pública."
+  - id: registro
+    nome: "Trabalho sem registro"
+    itens:
+      - "Comprovantes de pagamento: Pix, depósitos, recibos ou anotações"
+      - "Mensagens com ordens, horários, escalas ou cobranças"
+      - "Fotos no local de trabalho, uniforme ou crachá"
+      - "Documentos com seu nome ligado à empresa, como fichas, notas de entrega ou e-mails"
+      - "Contrato de prestação de serviços ou notas fiscais, se você emitia"
+      - "Datas de início e de fim do trabalho, mesmo aproximadas"
+---
+<div class="faixa corpo imprimir"><h1 class="titulo-pagina">Documentos para separar</h1>
+<div class="texto">
+<p>Separe primeiro o que serve para todos os casos e depois a lista do seu. Se faltar algum documento, anote. A falta de um papel não impede a conversa com o advogado.</p>
+<form class="formulario escolha nao-imprimir" autocomplete="off"><label>Qual é o seu caso? <select id="caso"><option value="">Mostrar todas as listas</option>{% for l in page.listas %}<option value="{{ l.id }}">{{ l.nome }}</option>{% endfor %}</select></label>
+<button class="botao botao-escuro" type="button" id="imprimir">Imprimir</button></form>
+<p class="nota-lista nao-imprimir">As marcações não são enviadas nem guardadas. Elas somem quando a página é fechada.</p>
+<section><h2>Para todos os casos</h2>
+<ul class="marcar">
+<li><label><input type="checkbox"> <span>Documento com foto e CPF</span></label></li>
+<li><label><input type="checkbox"> <span>Comprovante de endereço</span></label></li>
+<li><label><input type="checkbox"> <span>Carteira de trabalho, em papel ou no aplicativo Carteira de Trabalho Digital</span></label></li>
+<li><label><input type="checkbox"> <span>Contrato de trabalho e alterações assinadas</span></label></li>
+<li><label><input type="checkbox"> <span>Holerites, todos os que você tiver</span></label></li>
+<li><label><input type="checkbox"> <span>Extrato completo do FGTS, disponível no aplicativo FGTS</span></label></li>
+<li><label><input type="checkbox"> <span>Extratos bancários que mostrem os salários recebidos</span></label></li>
+<li><label><input type="checkbox"> <span>Nome, CNPJ e endereço da empresa</span></label></li>
+<li><label><input type="checkbox"> <span>Nome e contato de pessoas que viram os fatos</span></label></li>
+<li><label><input type="checkbox"> <span>Número de outra ação contra a mesma empresa, se houver</span></label></li>
+</ul></section>
+{% for l in page.listas %}<section data-caso="{{ l.id }}"><h2>{{ l.nome }}</h2>
+<ul class="marcar">
+{% for i in l.itens %}<li><label><input type="checkbox"> <span>{{ i }}</span></label></li>
+{% endfor %}</ul>{% if l.nota %}<p class="nota-lista">{{ l.nota }}</p>{% endif %}</section>
+{% endfor %}
+<section class="anotar"><h2>Anote antes da conversa</h2>
+<dl><dt>Data de entrada na empresa</dt><dd></dd><dt>Último dia trabalhado</dt><dd></dd><dt>Função e último salário</dt><dd></dd><dt>Horário e dias de trabalho</dt><dd></dd><dt>O que aconteceu, em ordem de data</dt><dd></dd><dt class="so-imprimir"></dt><dd class="so-imprimir"></dd></dl></section>
+<section class="nao-imprimir"><h2>Cuidados com os documentos</h2>
+<ul>
+<li>Guarde os originais e leve cópias.</li>
+<li>Não apague as conversas do celular. A conversa inteira vale mais do que uma imagem solta.</li>
+<li>Separe o que é seu ou foi entregue a você. Não retire da empresa documentos sigilosos nem dados de clientes: violar segredo da empresa é um dos motivos de justa causa previstos na CLT.</li>
+<li>Não envie documentos, senhas ou dados de saúde na primeira mensagem a um advogado.</li>
+</ul>
+<p>Para saber qual convenção coletiva pode valer no seu caso, use a <a href="{{ '/sindicato-por-cnpj/' | relative_url }}">consulta de enquadramento sindical</a>.</p></section>
+<p class="so-imprimir">{{ site.nome_curto }}, {{ site.url | remove: "https://" }}{{ page.url }}. {{ site.advogado.nome }}, {{ site.advogado.oab }}. Conteúdo informativo.</p>
+</div>
+<div class="nao-imprimir">{% include outros-guias.html %}
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.jusbrasil.com.br/topicos/10710324/artigo-477-do-decreto-lei-n-5452-de-01-de-maio-de-1943">CLT, art. 477, documentos da rescisão</a></li>
+<li><a href="https://www.jusbrasil.com.br/topicos/10709394/artigo-482-do-decreto-lei-n-5452-de-01-de-maio-de-1943">CLT, art. 482, g, violação de segredo da empresa</a></li>
+<li><a href="https://www.jusbrasil.com.br/topicos/11356247/artigo-22-da-lei-n-8213-de-05-de-fevereiro-de-19911999">Lei nº 8.213/1991, art. 22, comunicação do acidente de trabalho</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7947472989">TST, AIRR 11192-21.2024.5.15.0106, registro de ponto e prova das horas extras</a></li>
+</ul><p>Conferidas em 30/12/2026.</p></section></div>
+</div>
+<script>
+(function () {
+  var caso = document.getElementById("caso"), partes = document.querySelectorAll("[data-caso]");
+  function mostrar() { partes.forEach(function (s) { s.hidden = !!caso.value && s.dataset.caso !== caso.value; }); }
+  caso.addEventListener("change", mostrar); mostrar();
+  document.getElementById("imprimir").addEventListener("click", function () { window.print(); });
+})();
+</script>

@@ -22,6 +22,14 @@ for p in sorted((raiz / "_posts").glob("*.md")):
         if x in t.lower(): erros.append(f"{p.name}: expressão vedada '{x}'")
     tit = re.search(r"^title: *(.*)", cab, re.M)
     if tit and titulos.setdefault(tit[1].lower(), p.name) != p.name: erros.append(f"{p.name}: título repetido")
+# Guias: mesmas expressões vedadas, e toda dúvida frequente com base legal
+for nome in ("demissao.html", "documentos.html", "duvidas.html", "_data/duvidas.yml", "_data/guias.yml"):
+    t = (raiz / nome).read_text(encoding="utf-8").lower()
+    for x in proibidos:
+        if x in t: erros.append(f"{nome}: expressão vedada '{x}'")
+duv = (raiz / "_data/duvidas.yml").read_text(encoding="utf-8")
+for bloco in re.split(r"^    - id: ", duv, flags=re.M)[1:]:
+    if 'url: "https://' not in bloco: erros.append(f"duvidas.yml: '{bloco.split()[0]}' sem base")
 notas = sorted((raiz / "_noticias").glob("*.md"))
 tipos = ("Lei", "Decreto", "Portaria", "Súmula ou tese", "Decisão", "Projeto de lei", "Outros atos")
 for p in notas:
