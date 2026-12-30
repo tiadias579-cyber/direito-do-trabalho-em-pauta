@@ -1,4 +1,6 @@
-title: "CLT Direto ao Ponto"
+# title aparece no Google e nos links compartilhados; nome_curto, dentro dos textos e no topo
+title: "CLT Direto ao Ponto, por Tiago Xavier"
+nome_curto: "CLT Direto ao Ponto"
 description: "Informação sobre direitos e deveres nas relações de trabalho, com fontes conferidas."
 url: "https://tiagoxavier.adv.br"
 baseurl: ""
@@ -35,6 +37,6 @@ defaults:
     values: {sitemap: false}
   - scope: {path: ""}
     values:
-      image: {path: /assets/compartilhar.png, width: 1200, height: 630, alt: "Direito do trabalho explicado, com fontes conferidas. Tiago Xavier, OAB/SP 526.154"}
+      image: {path: /assets/compartilhar.png, width: 1200, height: 630, alt: "Direito do trabalho explicado, com fontes conferidas. CLT Direto ao Ponto, por Tiago Xavier, OAB/SP 526.154"}
   - scope: {path: "", type: posts}
     values: {layout: post}
