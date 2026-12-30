@@ -1,0 +1,98 @@
+---
+layout: default
+title: Calculadora de rescisão
+description: "Estimativa das verbas rescisórias do contrato CLT: saldo de salário, aviso prévio, 13º, férias, descontos e FGTS, com a conta de cada parcela."
+permalink: /calculadora-de-rescisao/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Calculadora de rescisão</h1>
+<div class="texto">
+<p>Estime as verbas do fim do contrato CLT e veja como cada parcela foi calculada.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+</div>
+<form id="calculadora" class="formulario" novalidate autocomplete="off">
+<fieldset><legend>O contrato</legend>
+<input type="hidden" name="regra" value="comum">
+<label class="largo">Tipo de contrato
+<select name="contrato">
+<option value="indeterminado">Prazo indeterminado</option>
+<option value="experiencia">Prazo determinado: experiência</option>
+<option value="determinado">Prazo determinado: outros casos</option>
+</select></label>
+<label class="largo">Como o contrato terminou
+<select name="tipo">
+<option value="semjusta">Dispensa sem justa causa</option>
+<option value="pedido">Pedido de demissão</option>
+<option value="acordo" data-contrato="sem">Acordo entre empregado e empresa</option>
+<option value="justacausa">Dispensa por justa causa</option>
+<option value="indireta">Rescisão indireta (falta grave da empresa)</option>
+<option value="termo" data-contrato="prazo">Fim do prazo, na data prevista</option>
+</select></label>
+<label class="largo" data-se="contrato=experiencia,determinado;tipo=semjusta,pedido,indireta">O contrato tem cláusula assecuratória do direito recíproco de rescisão?
+<select name="clausula">
+<option value="">Selecione</option>
+<option value="sim">Sim</option>
+<option value="nao">Não</option>
+<option value="naosei">Não sei</option>
+</select><small>É a cláusula que permite a qualquer das partes encerrar o contrato antes do prazo. Costuma citar o art. 481 da CLT.</small></label>
+<label>Data de admissão <input type="date" name="admissao"></label>
+<label>Último dia de trabalho <input type="date" name="saida"></label>
+<label data-se="contrato=experiencia,determinado;tipo=semjusta,pedido,indireta">Data prevista para o fim do contrato <input type="date" name="termo"></label>
+</fieldset>
+<fieldset><legend>A remuneração</legend>
+<label>Salário mensal bruto (R$) <input name="salario" inputmode="decimal" data-dinheiro><small>Com adicionais fixos, como insalubridade.</small></label>
+<label>Média mensal de variáveis (R$) <input name="media" inputmode="decimal" data-dinheiro><small>Horas extras, comissões e outras parcelas habituais. Se não houver, deixe em branco.</small></label>
+</fieldset>
+<fieldset data-se="regra=comum;tipo=semjusta,acordo,indireta,pedido"><legend>Aviso prévio</legend>
+<label data-se="tipo=semjusta,acordo,indireta">O aviso foi
+<select name="aviso"><option value="indenizado">Indenizado (não trabalhado)</option><option value="trabalhado">Trabalhado</option></select></label>
+<label data-se="tipo=semjusta,acordo,indireta;aviso=trabalhado">Dias de aviso trabalhados <input type="number" name="diasAviso" min="0" max="90" value="30"><small>Informe como último dia de trabalho o último dia do aviso. Os dias além dos trabalhados entram como indenizados.</small></label>
+<label data-se="tipo=pedido">O aviso foi
+<select name="avisoPedido"><option value="cumprido">Cumprido</option><option value="dispensado">Dispensado pela empresa</option><option value="naocumprido">Não cumprido</option></select></label>
+<label data-se="tipo=pedido;avisoPedido=naocumprido">Dias não cumpridos <input type="number" name="diasFaltantes" min="0" max="30" value="30"></label>
+</fieldset>
+<fieldset><legend>Férias e 13º</legend>
+<label>Períodos completos de férias ainda não tirados <input type="number" name="vencidas" min="0" max="5" value="0"><small>Cada período se completa a cada 12 meses de contrato.</small></label>
+<label data-se="tipo=semjusta,pedido,acordo,indireta,termo,antecipada">13º do ano da saída
+<select name="decimo"><option value="nada">Ainda não recebi</option><option value="primeira">Recebi só a primeira parcela</option><option value="integral">Já recebi as duas parcelas</option></select></label>
+<label data-se="tipo=semjusta,pedido,acordo,indireta,termo,antecipada;decimo=primeira">Valor da primeira parcela (R$) <input name="primeira" inputmode="decimal" data-dinheiro></label>
+</fieldset>
+<fieldset><legend>Descontos e FGTS</legend>
+<label>Dependentes no imposto de renda <input type="number" name="dependentes" min="0" max="20" value="0"></label>
+<label>Saldo do FGTS deste contrato (R$) <input name="fgts" inputmode="decimal" data-dinheiro><small>Use o saldo para fins rescisórios do extrato. Em branco, a calculadora faz uma estimativa.</small></label>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Calcular</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+<noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2>O que a conta considera</h2>
+<ul>
+<li>Aviso prévio de 30 dias, com mais 3 dias por ano completo, até 90 dias. No pedido de demissão, o desconto se limita a 30 dias.</li>
+<li>No contrato a prazo encerrado antes da data, a existência da cláusula assecuratória: com ela, há aviso prévio; sem ela, a empresa que encerra o contrato paga metade da remuneração dos dias que faltavam.</li>
+<li>Férias e 13º contados com a projeção do aviso prévio indenizado.</li>
+<li>Multa do FGTS calculada sem a projeção do aviso prévio indenizado (Tema 255 do TST).</li>
+<li>INSS e imposto de renda sobre o saldo de salário e, em separado, sobre o 13º. Aviso indenizado e férias pagas na rescisão ficam fora desses descontos.</li>
+</ul>
+<h2>O que fica de fora</h2>
+<ul>
+<li>Horas extras, adicionais ou diferenças que não foram pagos durante o contrato.</li>
+<li>Estabilidade, faltas injustificadas que reduzem as férias, empréstimo consignado, pensão, plano de saúde e outros descontos.</li>
+<li>Regras próprias de convenção ou acordo coletivo, que podem prever valores maiores.</li>
+<li>Emprego doméstico, aprendizagem, trabalho intermitente, serviço público, falecimento e culpa recíproca.</li>
+</ul>
+<p>O resultado é uma estimativa e pode ser diferente do termo de rescisão. O prazo de pagamento está explicado em <a href="{{ '/2026/12/29/prazo-para-pagar-a-rescisao/' | relative_url }}">Qual é o prazo para pagar a rescisão</a>.</p>
+</div>
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 130, 137, 146, 147, 445, 451, 477, 479, 480, 481, 484-A e 487</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/857920137">TST, RR 20898-32.2014.5.04.0026, contagem do aviso prévio proporcional</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7914498496">TST, RR-AIRR 225-38.2020.5.05.0007, que transcreve o Tema 255</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/2187716029">TST, processo 1000009-96.2016.5.02.0035, que transcreve o art. 481 da CLT e a Súmula 163</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/867907276">TST, RR 264-37.2013.5.09.0664, indenização do art. 479 e multa de 40%</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/7948147066">TRT da 9ª Região, RORSum 528-16.2026.5.09.0303, art. 480 e prova do prejuízo</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-171-do-tst/1431368591">TST, Súmula 171, férias proporcionais</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/stj/sumulas/sumula-n-386-do-stj/1289710957">STJ, Súmula 386, férias proporcionais e imposto de renda</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/stj/2518770162">STJ, REsp 2.006.644, 13º sobre o aviso e contribuição previdenciária</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm">Lei nº 15.270/2025, redução do imposto de renda</a></li>
+</ul><p>Tabelas usadas: INSS da Portaria Interministerial MPS/MF nº 13/2026 e imposto de renda mensal em vigor. Conferidas em 30/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/calculadora.js' | relative_url }}"></script>
