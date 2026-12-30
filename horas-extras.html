@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Calculadora de horas extras
-description: "Estimativa das horas extras do mês, com o divisor de antes e de depois de 16/12/2026 e os reflexos no repouso, 13º, férias e FGTS."
+description: "Estimativa das horas extras do mês, com o divisor de antes e de depois de 16/12/2026 e os reflexos no repouso, 13º, férias, aviso prévio e FGTS."
 permalink: /calculadora-de-horas-extras/
 ---
 <div class="faixa corpo calc"><h1 class="titulo-pagina">Calculadora de horas extras</h1>
@@ -24,10 +24,12 @@ permalink: /calculadora-de-horas-extras/
 <label data-se="forma=mes;jornada=outra">Horas por semana <input name="semanais" inputmode="decimal"></label>
 <label data-se="forma=mes;jornada=divisor">Divisor <input name="divisor" inputmode="decimal"></label>
 </fieldset>
-<fieldset><legend>Os adicionais</legend>
+<fieldset><legend>Adicionais e reflexos</legend>
 <label>Adicional de horas extras (%) <input name="adicional" inputmode="decimal" value="50"><small>O mínimo é 50%. Convenção ou acordo coletivo pode prever mais.</small></label>
 <label>Adicional noturno (%) <input name="noturno" inputmode="decimal" value="20"><small>O mínimo para o trabalho urbano é 20%.</small></label>
-<label class="largo">As horas extras são habituais? <select name="habituais"><option value="sim">Sim, acontecem com frequência</option><option value="nao">Não, foram eventuais</option></select><small>As horas habituais entram no cálculo do repouso semanal, do 13º e das férias.</small></label>
+<label class="largo">As horas extras são habituais? <select name="habituais"><option value="sim">Sim, acontecem com frequência</option><option value="nao">Não, foram eventuais</option></select><small>As horas habituais entram no cálculo do repouso semanal, do 13º, das férias e do aviso prévio.</small></label>
+<label>O contrato terminou? <select name="fim"><option value="nao">Não, ou de outra forma</option><option value="indenizado">Sem justa causa, aviso indenizado</option><option value="trabalhado">Sem justa causa, aviso trabalhado</option><option value="acordo">Acordo, aviso indenizado</option></select><small>Define os reflexos no aviso prévio e na multa do FGTS. Na rescisão indireta, use a dispensa sem justa causa.</small></label>
+<label data-se="fim=indenizado,acordo">Dias de aviso prévio <input type="number" name="diasAviso" min="30" max="90" value="30"><small>São 30 dias, com mais 3 por ano completo de contrato.</small></label>
 </fieldset>
 <fieldset id="periodo0"><legend>Horas do mês</legend>
 <label>Horas extras diurnas <input name="diurnas0" inputmode="text"><small>Use 10,5 ou 10:30. Não inclua as horas dos campos seguintes.</small></label>
@@ -60,7 +62,9 @@ permalink: /calculadora-de-horas-extras/
 <li>O adicional noturno entra na base da hora extra noturna, e cada hora noturna tem 52 minutos e 30 segundos.</li>
 <li>O trabalho em dia de repouso ou feriado, sem folga compensatória, é pago em dobro, além do repouso já incluído no salário mensal.</li>
 <li>O reflexo no repouso semanal segue a regra de cada período e não inclui o valor pago em dobro.</li>
-<li>Desde 20/03/2023, o repouso aumentado pelas horas extras também repercute em 13º, férias e FGTS.</li>
+<li>Desde 20/03/2023, o repouso aumentado pelas horas extras também repercute em 13º, férias, aviso prévio e FGTS.</li>
+<li>Os reflexos em 13º, férias com um terço e aviso prévio usam a média de 12 meses, e por isso cada mês entra com um doze avos.</li>
+<li>O FGTS é de 8%. Na dispensa sem justa causa há a multa de 40% e, no acordo, de 20%.</li>
 </ul>
 <h2>O que fica de fora</h2>
 <ul>
@@ -68,7 +72,7 @@ permalink: /calculadora-de-horas-extras/
 <li>Escala 12x36, bancários, petroleiros, trabalho rural e outras categorias com regras próprias.</li>
 <li>Quem recebe por comissão. Sobre as comissões é devido só o adicional, com outro divisor (Súmula 340 do TST).</li>
 <li>Banco de horas e compensação de jornada, que podem afastar o pagamento.</li>
-<li>Adicional noturno do trabalho em dia de repouso, reflexos no aviso prévio e multa do FGTS.</li>
+<li>Adicional noturno do trabalho em dia de repouso.</li>
 <li>Juros, correção e prescrição. Em regra, só podem ser cobradas na Justiça as parcelas dos últimos cinco anos, com ação proposta até dois anos após o fim do contrato.</li>
 </ul>
 <p>Variações de até cinco minutos em cada marcação de ponto, no limite de dez minutos por dia, não contam como hora extra. O resultado é uma estimativa e pode ser diferente do holerite. Para as verbas do fim do contrato, use a <a href="{{ '/calculadora-de-rescisao/' | relative_url }}">calculadora de rescisão</a>.</p>
@@ -77,7 +81,7 @@ permalink: /calculadora-de-horas-extras/
 <li><a href="https://legis.senado.leg.br/norma/44184944/publicacao/44189027">Emenda Constitucional nº 141/2026, jornada e repouso semanal</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/stf/7876256862">STF, ADI 8.041, medida cautelar, jornada de 8h24 na fase de 42 horas</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/stf/7981096177">STF, ADI 8.065, que transcreve o Decreto nº 13.173/2026 e a Portaria MTE nº 2.041/2026</a></li>
-<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 58, 59, 64 e 73</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 58, 59, 64, 73, 484-A e 487</a></li>
 <li><a href="https://www.planalto.gov.br/ccivil_03/leis/l0605.htm">Lei nº 605/1949, arts. 7º e 9º, repouso semanal</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-264-do-tst/1431370293">TST, Súmula 264, cálculo da hora extra</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-431-do-tst/1431370430">TST, Súmula 431, divisor 200 na jornada de 40 horas</a></li>
@@ -88,7 +92,10 @@ permalink: /calculadora-de-horas-extras/
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-146-do-tst/1431369392">TST, Súmula 146, trabalho em domingos e feriados</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/4723356283">TST, RRAg 0020154-89.2022.5.04.0015, que reafirma a Súmula 172, reflexo no repouso</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-1/8002148882">TRT da 1ª Região, processo 0100088-58.2026.5.01.0462, reflexo por dias úteis, domingos e feriados</a></li>
-<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/3084900955">TST, RR 844-98.2017.5.05.0030, OJ 394 e Tema 9, repercussão do repouso</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7219870847">TST, Emb-Ag-RR 2371-05.2012.5.03.0002, que transcreve a OJ 394 e o Tema 9, repercussão do repouso</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/1858569464">TST, ARR 644-42.2016.5.12.0027, reflexo das horas extras no aviso prévio</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-305-do-tst/1431368864">TST, Súmula 305, FGTS sobre o aviso prévio</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7914498496">TST, RR-AIRR 225-38.2020.5.05.0007, que transcreve o Tema 255, multa do FGTS e aviso prévio</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-45-do-tst/1431363432">TST, Súmula 45, 13º salário</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-347-do-tst/1431370246">TST, Súmula 347, média das horas extras</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-63-do-tst/1431368828">TST, Súmula 63, FGTS</a></li>

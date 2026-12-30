@@ -62,6 +62,7 @@ function calcular(e) {
     }
   });
   if (!erros.length && !ps.some((p, i) => ["diurnas", "noturnas", "repouso"].some(c => e.horas[i]?.[c] > 0))) erros.push(["diurnas0", "Informe ao menos uma quantidade de horas."]);
+  if (["indenizado", "acordo"].includes(e.fim) && !(e.diasAviso >= 30 && e.diasAviso <= 90)) erros.push(["diasAviso", "O aviso prévio vai de 30 a 90 dias."]);
   if (erros.length) return { erros };
 
   const fa = 1 + e.adicional / 100, fn = 1 + e.noturno / 100;
@@ -98,12 +99,19 @@ function calcular(e) {
 
   const reflexos = [];
   const mais = (nome, valor, conta) => { valor = centavos(valor); if (valor > 0) reflexos.push({ nome, valor, conta }); return valor; };
-  let decimo = 0;
+  const comAviso = e.fim === "indenizado" || e.fim === "acordo", pct = { indenizado: .4, trabalhado: .4, acordo: .2 }[e.fim] || 0;
+  const base = reais(centavos(baseReflexo));
+  let decimo = 0, ferias = 0, aviso = 0;
   if (e.habituais) {
-    decimo = mais("13º salário", baseReflexo / 12, `${reais(centavos(baseReflexo))} ÷ 12`);
-    mais("Férias com um terço", baseReflexo / 12 * 4 / 3, `${reais(centavos(baseReflexo))} ÷ 12, mais um terço`);
+    decimo = mais("13º salário", baseReflexo / 12, `${base} ÷ 12`);
+    ferias = mais("Férias com um terço", baseReflexo / 12 * 4 / 3, `${base} ÷ 12, mais um terço`);
+    if (comAviso) aviso = mais("Aviso prévio indenizado" + (e.fim === "acordo" ? " (metade)" : ""), baseReflexo / 12 / 30 * e.diasAviso / (e.fim === "acordo" ? 2 : 1), `${base} ÷ 12 ÷ 30 × ${e.diasAviso} dias${e.fim === "acordo" ? " ÷ 2" : ""}`);
   }
-  mais("FGTS", (baseFgts + decimo) * .08, e.habituais ? "8% sobre as horas, o repouso e o 13º. Vai para a conta do fundo" : "8% sobre as horas. Vai para a conta do fundo");
+  // Férias indenizadas não têm FGTS; as tiradas durante o contrato têm
+  const antesAviso = baseFgts + decimo + (pct ? 0 : ferias);
+  const partes = !e.habituais ? "as horas" : pct ? `as horas, o repouso${aviso ? ", o 13º e o aviso" : " e o 13º"}` : "as horas, o repouso, o 13º e as férias";
+  mais("FGTS", (antesAviso + aviso) * .08, `8% sobre ${partes}. Vai para a conta do fundo`);
+  if (pct) mais(`Multa de ${pct * 100}% do FGTS`, antesAviso * .08 * pct, aviso ? "Sem contar o FGTS do aviso prévio indenizado" : "Sobre o FGTS destas horas");
 
   // Avisos conforme o caso
   const fim = blocos[blocos.length - 1], novo = fim.limite < 44;
@@ -114,9 +122,12 @@ function calcular(e) {
   if (usouSexto) avisos.push("A partir de 16/12/2026, o reflexo no repouso é de um sexto das horas extras, mesmo com dois dias de descanso (Portaria MTE nº 2.041/2026, art. 11, § 7º). A regra é recente, há quem defenda um valor maior e a portaria é questionada no STF. Feriados não foram somados a essa fração.");
   if (usouCalendario) avisos.push("Até 15/12/2026, o reflexo no repouso divide as horas extras pelos dias úteis, com o sábado, e multiplica pelos domingos e feriados. É o critério mais comum, mas há decisões que usam um sexto.");
   if (e.jornada === "outra" && !porHora) avisos.push("A conta multiplica as horas semanais por cinco para achar o divisor. Para algumas jornadas reduzidas, os tribunais divergem.");
+  if (e.habituais && comAviso) avisos.push("O reflexo no aviso prévio usa a média de 12 meses. Ele vale para as horas feitas no último ano do contrato. Os avos de 13º e férias gerados pela projeção do aviso não estão na conta.");
+  if (e.habituais && pct) avisos.push("A conta trata as férias como pagas na rescisão, sem FGTS sobre elas. Se foram tiradas durante o contrato, o FGTS é um pouco maior.");
   if (!e.habituais) avisos.push("Sem habitualidade, as horas extras não entram no repouso, no 13º nem nas férias. O FGTS incide mesmo assim (Súmula 63 do TST).");
 
-  return { blocos, reflexos, avisos, total: centavos(blocos.reduce((s, b) => s + b.total, 0)), outros: centavos(reflexos.reduce((s, b) => s + b.valor, 0)) };
+  const total = centavos(blocos.reduce((s, b) => s + b.total, 0)), outros = centavos(reflexos.reduce((s, b) => s + b.valor, 0));
+  return { blocos, reflexos, avisos, total, outros, geral: centavos(total + outros) };
 }
 
 if (typeof module !== "undefined") module.exports = { calcular, periodos, calendario, pascoa, utc };
@@ -171,7 +182,7 @@ if (typeof document !== "undefined") {
   let calculou = false;
   function rodar(focar) {
     const r = calcular({ mes: +v("mes"), ano: +v("ano"), forma: v("forma"), salario: dinheiro(v("salario")), parcelas: dinheiro(v("parcelas")), jornada: v("jornada"),
-      semanais: num("semanais"), divisor: num("divisor"), adicional: num("adicional"), noturno: num("noturno"), habituais: v("habituais") === "sim",
+      semanais: num("semanais"), divisor: num("divisor"), adicional: num("adicional"), noturno: num("noturno"), habituais: v("habituais") === "sim", fim: v("fim"), diasAviso: parseInt(v("diasAviso"), 10),
       horas: [0, 1].map(i => ({ diurnas: horas(v("diurnas" + i)), noturnas: horas(v("noturnas" + i)), repouso: horas(v("repouso" + i)), feriados: Math.max(0, parseInt(v("feriados" + i), 10) || 0) })) });
     f.querySelectorAll(".erro").forEach(n => n.remove());
     f.querySelectorAll("[aria-invalid]").forEach(n => { n.removeAttribute("aria-invalid"); n.removeAttribute("aria-errormessage"); });
@@ -183,8 +194,8 @@ if (typeof document !== "undefined") {
       return;
     }
     saida.hidden = false;
-    const topo = el("div", "", "total"), h = el("h2", "Valor bruto estimado das horas extras do mês"); h.tabIndex = -1;
-    topo.append(h, el("p", reais(r.total), "valor"), el("p", `Fora esse valor, os reflexos em outras parcelas são estimados em ${reais(r.outros)}.`));
+    const topo = el("div", "", "total"), h = el("h2", "Horas extras do mês com os reflexos, valor bruto estimado"); h.tabIndex = -1;
+    topo.append(h, el("p", reais(r.geral), "valor"), el("p", `${reais(r.total)} das horas${v("habituais") === "sim" ? " e do repouso semanal" : ""}, mais ${reais(r.outros)} de reflexos em outras parcelas.`));
     saida.append(topo);
     r.blocos.forEach(b => saida.append(tabela(intervalo(b), b.itens, "Total do período", b.total,
       b.divisor ? `Hora normal: ${reais(b.hora)}. Divisor ${numero(b.divisor)}, com jornada máxima legal de ${b.limite} horas por semana.` : `Hora normal: ${reais(b.hora)}, conforme informado.`)));
