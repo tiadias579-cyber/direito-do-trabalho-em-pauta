@@ -29,6 +29,9 @@ plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
 exclude: [Gemfile, Gemfile.lock, README.md, REGRAS.md, PAUTA.md, ferramentas, vendor]
+# Notas curtas da página /noticias/, sem página própria para cada uma
+collections:
+  noticias: {output: false}
 defaults:
   # Arquivo de verificação do Google Search Console: não apagar
   - scope: {path: "googleb118605d93ee02e9.html"}
