@@ -1,0 +1,72 @@
+---
+layout: default
+title: Calculadora de prescrição trabalhista
+description: "Informe as datas do contrato e veja o último dia para propor a ação trabalhista e o período que ainda pode ser cobrado."
+permalink: /calculadora-de-prescricao/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Calculadora de prescrição trabalhista</h1>
+<div class="texto">
+<p>Prescrição é a perda do direito de cobrar na Justiça pela passagem do tempo. Veja o último dia para propor a ação e o período do contrato que ainda pode ser cobrado.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+</div>
+<form id="calculadora" class="formulario" novalidate autocomplete="off">
+<fieldset><legend>O contrato</legend>
+<label class="largo">Situação do contrato <select name="forma"><option value="indenizado">Dispensa com aviso indenizado</option><option value="trabalhado">Dispensa com aviso trabalhado</option><option value="pedido">Pedido de demissão</option><option value="acordo">Acordo entre empregado e empresa</option><option value="outros">Justa causa, indireta ou fim do prazo</option><option value="ativo">Contrato ainda em curso</option></select></label>
+<label>Data de admissão <input type="date" name="admissao"></label>
+<label data-se="forma=indenizado,trabalhado,pedido,acordo,outros">Último dia de trabalho <input type="date" name="saida"></label>
+<label data-se="forma=indenizado">Dias de aviso prévio <input name="dias" inputmode="numeric" placeholder="Automático"><small>Em branco, a conta usa 30 dias mais 3 por ano completo, até 90.</small></label>
+</fieldset>
+<fieldset><legend>A ação</legend>
+<label class="largo">Data da ação <input type="date" name="acao"><small>Em branco, a conta usa a data de hoje.</small></label>
+<label class="largo">Já houve outra ação com os mesmos pedidos, encerrada sem decidir esses pedidos? <select name="temAnterior"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+<label data-se="temAnterior=sim">Data em que a primeira ação foi proposta <input type="date" name="anterior"></label>
+<label data-se="temAnterior=sim">Data em que ela terminou de vez <input type="date" name="anteriorFim"><small>É o trânsito em julgado, quando não cabe mais recurso.</small></label>
+</fieldset>
+<fieldset><legend>Trabalho antes dos 18 anos</legend>
+<label>Trabalhou nesse contrato antes dos 18 anos? <select name="menor"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+<label data-se="menor=sim">Data de nascimento <input type="date" name="nascimento"></label>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Calcular</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+{% include aviso-calculadora.html %}
+<noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2>Os dois prazos</h2>
+<ul>
+<li><strong>Dois anos:</strong> é o prazo para propor a ação depois do fim do contrato.</li>
+<li><strong>Cinco anos:</strong> dentro da ação, só podem ser cobradas as parcelas que venceram nos cinco anos anteriores à data em que ela foi proposta.</li>
+</ul>
+<p>Os dois prazos correm juntos. Quem espera para propor a ação dentro dos dois anos perde, a cada dia, um dia da parte mais antiga do contrato, quando ele durou mais que isso.</p>
+<h2>O que a calculadora considera</h2>
+<ul>
+<li>O prazo de dois anos começa no fim do aviso prévio, mesmo indenizado.</li>
+<li>Contra quem tem menos de 18 anos, o prazo não corre.</li>
+<li>Uma ação anterior interrompe os prazos, mas só para os mesmos pedidos.</li>
+<li>De 12/06 a 30/10/2020, os prazos ficaram suspensos por causa da pandemia.</li>
+</ul>
+<h2>Cada parcela tem a sua data</h2>
+<p>O marco de cinco anos olha o dia em que a parcela deveria ter sido paga, e não o mês trabalhado. O salário de um mês, por exemplo, vence no mês seguinte. Nas férias, a conta começa no fim do prazo que a empresa tinha para conceder o descanso.</p>
+<h2>O que fica de fora</h2>
+<ul>
+<li>Acidente de trabalho e doença ocupacional, em que o prazo costuma começar quando a pessoa tem certeza do dano e da sua extensão.</li>
+<li>Pedido só de anotação da carteira para prova no INSS, que não prescreve.</li>
+<li>Herdeiros menores, trabalhador avulso e suspensão por acordo extrajudicial ou comissão de conciliação.</li>
+<li>Mudança do contrato por ato único da empresa, que pode atingir todas as parcelas seguintes.</li>
+<li>Prescrição na fase de execução e prazo de cobrança de contrato de prestação de serviços.</li>
+<li>Feriados estaduais, municipais e dias sem expediente em cada tribunal.</li>
+</ul>
+<p>Para calcular os valores dentro do período, use a <a href="{{ '/liquidacao-da-peticao-inicial/' | relative_url }}">calculadora da petição inicial</a>.</p>
+</div>
+{% include textos-da-calculadora.html chave="prescricao" %}
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm">Constituição Federal, art. 7º, XXIX</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 11, 149 e 440</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/8002699139">TST, Ag-AIRR 1007530-32.2025.5.01.0012, prazo a partir do fim do aviso indenizado</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7956070281">TST, AIRR 1003864-52.2025.5.01.0281, pedido de demissão</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7922256271">TST, Ag-AIRR 1011366-62.2023.5.15.0130, prazo que termina no recesso</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7929929009">TST, Ag-AIRR 1564-32.2024.5.05.0014, suspensão da Lei nº 14.010/2020</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7616169127">TST, AIRR 1001758-09.2024.5.02.0023, interrupção por ação anterior</a></li>
+</ul><p>Conferidas em 30/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/prescricao.js' | relative_url }}"></script>
