@@ -1,0 +1,38 @@
+---
+layout: default
+title: Para advogados
+description: "Apoio a advogados em cálculos trabalhistas no PJe-Calc: inicial, liquidação, conferência e atualização. Tiago Xavier, OAB/SP 526.154."
+permalink: /para-advogados/
+---
+{% capture recado %}Olá. Escrevo pela página para advogados do blog.
+
+Nome e OAB:
+Tipo de cálculo:
+Fase do processo:
+Prazo processual:{% endcapture %}
+<div class="faixa corpo"><h1 class="titulo-pagina">Para advogados</h1>
+<div class="texto">
+<p>Apoio a advogados e escritórios em cálculos trabalhistas no PJe-Calc, em processos de reclamantes ou de reclamadas.</p>
+<h2>O que pode ser feito</h2>
+<ul>
+<li>Estimativa dos valores dos pedidos para a petição inicial.</li>
+<li>Liquidação de sentença ou acórdão.</li>
+<li>Conferência dos cálculos apresentados pela outra parte.</li>
+<li>Atualização de cálculos existentes.</li>
+</ul>
+<h2>Como funciona</h2>
+<ol>
+<li>O advogado informa o tipo de cálculo, a fase do processo e o prazo.</li>
+<li>Os nomes das partes são conferidos, para evitar conflito de interesses.</li>
+<li>Escopo, prazo, honorários e sigilo são combinados por escrito.</li>
+<li>Os documentos são enviados, e os critérios da decisão são confirmados com o advogado.</li>
+<li>O cálculo é entregue em PDF e em arquivo .pjc, com a lista dos critérios usados.</li>
+</ol>
+<p>O advogado da causa define os critérios, confere o cálculo e o apresenta no processo. O atendimento desta página é feito somente a advogados, e não às partes.</p>
+<h2>Contato</h2>
+<p><a class="botao botao-escuro" href="https://wa.me/{{ site.advogado.whatsapp }}?text={{ recado | strip | url_encode | replace: '+', '%20' }}">Escrever pelo WhatsApp</a></p>
+<p>Não envie documentos nem dados pessoais das partes na primeira mensagem.</p>
+<p>E-mail: <a href="mailto:{{ site.advogado.email }}">{{ site.advogado.email }}</a></p>
+<p>{{ site.advogado.nome }}, {{ site.advogado.oab }}, {{ site.advogado.cidade }}</p>
+</div>
+</div>
