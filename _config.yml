@@ -12,6 +12,8 @@ advogado:
   cidade: "São Paulo"
   email: "tiagoxavier@adv.oabsp.org.br"
   instagram: "adv.tiagoxavier"
+  telefone: "(11) 96597-8888"
+  telefone_link: "+5511965978888"
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
