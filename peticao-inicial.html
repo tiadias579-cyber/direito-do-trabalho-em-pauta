@@ -8,6 +8,7 @@ permalink: /liquidacao-da-peticao-inicial/
 <div class="texto">
 <p>Marque os pedidos da ação trabalhista e estime o valor de cada um, com os reflexos, e o valor da causa.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <fieldset><legend>O contrato</legend>
@@ -51,21 +52,49 @@ permalink: /liquidacao-da-peticao-inicial/
 {% include aviso-calculadora.html %}
 <noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
 <div class="texto">
-<h2>Por que indicar valores</h2>
-<p>Desde a reforma trabalhista, a CLT exige pedido certo, determinado e com indicação de seu valor (art. 840, § 1º). No rito ordinário, a maior parte das Turmas do TST trata esses valores como estimativa. No sumaríssimo, até 40 salários mínimos, há decisões que limitam a condenação ao valor de cada pedido. O Tema 35 do TST vai uniformizar a questão.</p>
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>O contrato:</strong> informe o salário bruto, as datas e a forma de saída. A data do ajuizamento define os cinco anos que podem ser cobrados.</li>
+<li><strong>Os pedidos:</strong> abra cada grupo e marque só o que se aplica. Os campos aparecem conforme a escolha.</li>
+<li><strong>A jornada:</strong> escolha a escala e informe entrada, saída e intervalo em minutos. O horário se repete nos dias da escala, e cada dia pode ser ajustado na tabela. Depois, marque os pedidos de jornada.</li>
+<li><strong>Meses:</strong> em branco, a conta usa todo o período dos últimos cinco anos. Para descontar férias e afastamentos, ou se o fato durou menos, informe o número de meses.</li>
+<li><strong>Resultado:</strong> a página mostra o valor de cada pedido, os reflexos e a soma. O botão copia a lista para a petição.</li>
+</ol>
+<h2>Como as horas são contadas</h2>
+<ul>
+<li>É extra o que passa do limite do dia ou, sem repetir, do limite da semana. No contrato de 44 horas, o limite é de 8 horas por dia, ou de 8h48 na escala 5x2 com o sábado compensado. Variações de até dez minutos por dia não contam.</li>
+<li>Das 22h às 5h, cada 52 minutos e 30 segundos valem uma hora noturna.</li>
+<li>O intervalo para refeição é de uma hora quando o trabalho passa de seis horas, e de 15 minutos quando fica acima de quatro e até seis horas. A conta cobra só o tempo que faltou. O intervalo é colocado no meio da jornada.</li>
+<li>Entre um dia e outro, são contadas as horas que faltaram para completar 11 de descanso.</li>
+<li>O feriado trabalhado sem folga em troca e o dia que deveria ser de repouso são pagos em dobro e ficam separados das horas extras.</li>
+<li>O total por mês é uma média de todo o período, já considerados os feriados nacionais.</li>
+</ul>
+<h2>Como cada valor é calculado</h2>
+<table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Valor da hora</td><td>Salário e parcelas fixas ÷ divisor</td></tr>
+<tr><td>Horas extras</td><td>Horas × valor da hora × 1,5</td></tr>
+<tr><td>Horas extras noturnas</td><td>Horas noturnas × valor da hora × 1,2 × 1,5</td></tr>
+<tr><td>Adicional noturno</td><td>Horas noturnas × valor da hora × 20%</td></tr>
+<tr><td>Intervalos não concedidos</td><td>Tempo que faltou × valor da hora × 1,5</td></tr>
+<tr><td>Repouso ou feriado trabalhado</td><td>Horas × valor da hora × 2</td></tr>
+<tr><td>Reflexo no 13º</td><td>Total das parcelas do período ÷ 12</td></tr>
+<tr><td>Reflexo nas férias</td><td>Total das parcelas do período ÷ 12, mais um terço</td></tr>
+<tr><td>Reflexo no aviso prévio</td><td>Média mensal ÷ 30 × dias de aviso</td></tr>
+<tr><td>FGTS e multa</td><td>8% sobre as parcelas que têm FGTS, e 40% desse valor, ou 20% no acordo</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> com salário de R$ 2.200,00 e divisor 220, a hora vale R$ 10,00. Vinte horas extras por mês, com 50%, somam R$ 300,00 por mês. Em 12 meses, são R$ 3.600,00, antes dos reflexos.</p>
+<p>Os percentuais de 50% e de 20% são os mínimos da lei e podem ser trocados nos campos, se a norma coletiva previr mais.</p>
 <h2>O que a conta considera</h2>
 <ul>
 <li>O salário informado vale para todo o período. Se ele mudou muito, use a média.</li>
-<li>Os pedidos mensais contam os últimos cinco anos antes do ajuizamento. Dá para informar menos meses em cada um.</li>
 <li>O divisor é 220 até 15/12/2026, 210 depois e 200 a partir de 16/12/2027, ou menor, conforme a jornada do contrato.</li>
 <li>Se houver pedido de insalubridade ou periculosidade, o adicional entra na base da hora.</li>
-<li>Pelos horários, é extra o que passa do limite do dia ou, sem repetir, do limite da semana. Variações de até dez minutos por dia não contam. O intervalo é colocado no meio da jornada.</li>
-<li>Das 22h às 5h, a hora noturna tem 52 minutos e 30 segundos. A hora que é extra e noturna leva os dois adicionais.</li>
-<li>As horas extras e outras parcelas variáveis têm reflexo no repouso semanal. O repouso aumentado repercute nas demais verbas desde 20/03/2023 (Tema 9 do TST).</li>
-<li>Os reflexos em 13º, férias com um terço e aviso prévio usam a média mensal. O FGTS é de 8%, com a multa conforme a forma de saída.</li>
-<li>Os intervalos não concedidos são indenizatórios e não têm reflexos.</li>
+<li>As horas extras e outras parcelas variáveis têm reflexo no repouso semanal. Até 15/12/2026, a conta usa os dias úteis, domingos e feriados. Depois, um sexto. O repouso aumentado repercute nas demais verbas desde 20/03/2023 (Tema 9 do TST).</li>
+<li>Os intervalos para refeição e entre jornadas não concedidos são indenizatórios e não têm reflexos.</li>
 <li>A projeção do aviso prévio indenizado entra no 13º e nas férias.</li>
 </ul>
+<h2>Por que indicar valores</h2>
+<p>Desde a reforma trabalhista, a CLT exige pedido certo, determinado e com indicação de seu valor (art. 840, § 1º). No rito ordinário, a maior parte das Turmas do TST trata esses valores como estimativa. No sumaríssimo, até 40 salários mínimos, há decisões que limitam a condenação ao valor de cada pedido. O Tema 35 do TST vai uniformizar a questão.</p>
 <h2>O que fica de fora</h2>
 <ul>
 <li>Juros e correção. Para isso, use a <a href="{{ '/calculadora-de-atualizacao/' | relative_url }}">atualização de cálculos</a>.</li>

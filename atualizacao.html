@@ -8,6 +8,7 @@ permalink: /calculadora-de-atualizacao/
 <div class="texto">
 <p>Corrija valores trabalhistas e some os juros, pelos índices da Justiça do Trabalho ou pelos índices que você indicar para cada período.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <fieldset><legend>Como quer começar</legend>
@@ -52,6 +53,24 @@ permalink: /calculadora-de-atualizacao/
 {% include aviso-calculadora.html %}
 <noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
 <div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>Como começar:</strong> digite os valores ou carregue um arquivo .pjc. O arquivo só preenche as parcelas, que podem ser alteradas depois.</li>
+<li><strong>O que atualizar:</strong> use uma linha para cada parcela. Em verba mensal, informe o mês trabalhado. Em verba com data própria, informe a data do vencimento.</li>
+<li><strong>Cálculo já pronto:</strong> informe a data até a qual ele foi atualizado, com o principal no campo do valor e os juros no campo “Juros antes”.</li>
+<li><strong>Pagamentos:</strong> para abater um valor pago, use o sinal de menos e a data do pagamento.</li>
+<li><strong>Datas e índices:</strong> informe a data final e a do ajuizamento. No modo automático, a página escolhe os índices. No manual, defina os de cada período.</li>
+</ol>
+<h2>Como cada valor é calculado</h2>
+<table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Correção de cada período</td><td>Multiplicação dos índices mensais, um sobre o outro</td></tr>
+<tr><td>Valor corrigido</td><td>Valor original × correção acumulada</td></tr>
+<tr><td>Taxa de juros</td><td>Soma das taxas de cada período, contadas por dia</td></tr>
+<tr><td>Juros</td><td>Valor corrigido × taxa de juros</td></tr>
+<tr><td>Juros já somados antes</td><td>Recebem só a correção</td></tr>
+<tr><td>Total</td><td>Valor corrigido + juros + juros anteriores corrigidos</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> R$ 1.000,00 com 3% de correção passam a R$ 1.030,00. Com 2% de juros, somam-se R$ 20,60, e o total fica em R$ 1.050,60.</p>
 <h2>O critério atual da Justiça do Trabalho</h2>
 <table><thead><tr><th>Período</th><th>Correção</th><th>Juros</th></tr></thead><tbody>
 <tr><td>Antes do ajuizamento</td><td>IPCA-E</td><td>TRD (Lei 8.177/1991, art. 39, <em>caput</em>)</td></tr>

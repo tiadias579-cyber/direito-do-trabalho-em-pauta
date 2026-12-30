@@ -8,6 +8,7 @@ permalink: /calculadora-de-seguro-desemprego/
 <div class="texto">
 <p>Veja se o tempo de trabalho é suficiente, quantas parcelas seriam pagas, o valor estimado e o prazo para pedir.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <input type="hidden" name="liberado" value="sim"><input type="hidden" name="repetido" value="nao">
@@ -39,6 +40,24 @@ permalink: /calculadora-de-seguro-desemprego/
 {% include aviso-calculadora.html %}
 <noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
 <div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>O contrato:</strong> informe o tipo de emprego, a forma de saída e as datas. O último dia é o de trabalho, sem somar o aviso indenizado.</li>
+<li><strong>Pedidos anteriores:</strong> diga se este é o primeiro, o segundo ou um pedido seguinte. A partir do segundo, informe a data da dispensa que gerou o último benefício.</li>
+<li><strong>Outros empregos:</strong> some os meses com carteira nos 36 meses antes da dispensa. Não conte os empregos já usados em outro pedido.</li>
+<li><strong>Os salários:</strong> informe o valor bruto dos três últimos meses completos, com horas extras e adicionais.</li>
+<li><strong>Situação atual:</strong> marque se há novo emprego, benefício do INSS, MEI ou outra renda, porque isso pode impedir o pagamento.</li>
+</ol>
+<h2>Como cada valor é calculado</h2>
+<table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Média</td><td>Soma dos três últimos salários ÷ 3</td></tr>
+<tr><td>Média até R$ 2.222,17</td><td>Média × 80%</td></tr>
+<tr><td>Média de R$ 2.222,18 a R$ 3.703,99</td><td>(Média − R$ 2.222,17) × 50% + R$ 1.777,74</td></tr>
+<tr><td>Média acima de R$ 3.703,99</td><td>R$ 2.518,65</td></tr>
+<tr><td>Arredondamento</td><td>Os centavos sobem para o real seguinte</td></tr>
+<tr><td>Total</td><td>Valor da parcela × número de parcelas</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> com média de R$ 3.000,00, a conta é (R$ 3.000,00 − R$ 2.222,17) × 50% + R$ 1.777,74, que dá R$ 2.166,66. A parcela fica em R$ 2.167,00. Quem tem direito a quatro parcelas recebe R$ 8.668,00.</p>
 <h2>Tempo exigido e número de parcelas</h2>
 <table><thead><tr><th>Pedido</th><th>Tempo exigido</th><th>Parcelas</th></tr></thead><tbody>
 <tr><td>Primeiro</td><td>12 meses nos últimos 18</td><td>4, ou 5 com 24 meses ou mais</td></tr>

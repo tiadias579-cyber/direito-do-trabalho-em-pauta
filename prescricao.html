@@ -8,6 +8,7 @@ permalink: /calculadora-de-prescricao/
 <div class="texto">
 <p>Prescrição é a perda do direito de cobrar na Justiça pela passagem do tempo. Veja o último dia para propor a ação e o período do contrato que ainda pode ser cobrado.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <fieldset><legend>O contrato</legend>
@@ -32,6 +33,23 @@ permalink: /calculadora-de-prescricao/
 {% include aviso-calculadora.html %}
 <noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
 <div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>A situação do contrato:</strong> escolha a forma de saída. Ela define se os dias de aviso prévio entram na contagem.</li>
+<li><strong>As datas:</strong> informe a admissão e o último dia de trabalho. Os dias de aviso são calculados pela página, mas confira o número no termo de rescisão.</li>
+<li><strong>A data da ação:</strong> deixe em branco para usar a data de hoje, ou informe a data em que a ação foi ou será proposta.</li>
+<li><strong>Ação anterior:</strong> informe só se ela tinha os mesmos pedidos e terminou sem decidir esses pedidos.</li>
+<li><strong>Trabalho antes dos 18 anos:</strong> informe a data de nascimento, porque o prazo não corre até essa idade.</li>
+</ol>
+<h2>Como cada data é calculada</h2>
+<table><thead><tr><th>Data</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Fim do contrato</td><td>Último dia de trabalho + dias de aviso prévio indenizado</td></tr>
+<tr><td>Dias de aviso</td><td>30 dias, mais 3 por ano completo, até 90</td></tr>
+<tr><td>Último dia para propor a ação</td><td>Fim do contrato + 2 anos</td></tr>
+<tr><td>Início do que pode ser cobrado</td><td>Data da ação − 5 anos</td></tr>
+<tr><td>Com ação anterior</td><td>Os 2 anos recomeçam no fim dela, e os 5 anos contam da data em que foi proposta</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> quem trabalhou até 25/06/2026, com aviso trabalhado, pode propor a ação até 25/06/2028. Se ela for proposta em 30/12/2026, alcança as parcelas vencidas desde 30/12/2021.</p>
 <h2>Os dois prazos</h2>
 <ul>
 <li><strong>Dois anos:</strong> é o prazo para propor a ação depois do fim do contrato.</li>

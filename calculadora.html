@@ -8,6 +8,7 @@ permalink: /calculadora-de-rescisao/
 <div class="texto">
 <p>Estime as verbas do fim do contrato CLT e veja como cada parcela foi calculada.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <fieldset><legend>O contrato</legend>
@@ -66,6 +67,27 @@ permalink: /calculadora-de-rescisao/
 {% include aviso-calculadora.html %}
 <noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
 <div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>O contrato:</strong> escolha o tipo de contrato e a forma de saída. No contrato a prazo encerrado antes da data, informe se há a cláusula assecuratória, que costuma citar o art. 481 da CLT.</li>
+<li><strong>As datas:</strong> se o aviso foi trabalhado, o último dia de trabalho é o último dia do aviso. Se foi indenizado, é o dia em que o trabalho parou.</li>
+<li><strong>A remuneração:</strong> informe o salário bruto com os adicionais fixos. Em separado, coloque a média mensal de horas extras, comissões e outras parcelas habituais.</li>
+<li><strong>Férias e 13º:</strong> informe só os períodos completos de férias que não foram tirados. Os meses do período atual são contados pela página.</li>
+<li><strong>Descontos e FGTS:</strong> use o saldo para fins rescisórios do extrato do FGTS. Em branco, a página faz uma estimativa.</li>
+</ol>
+<h2>Como cada valor é calculado</h2>
+<table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Saldo de salário</td><td>Salário ÷ 30 × dias trabalhados no mês da saída</td></tr>
+<tr><td>Aviso prévio indenizado</td><td>Remuneração ÷ 30 × dias de aviso. No acordo, metade</td></tr>
+<tr><td>13º proporcional</td><td>Remuneração ÷ 12 × meses do ano com 15 dias ou mais de trabalho</td></tr>
+<tr><td>Férias proporcionais</td><td>Remuneração ÷ 12 × meses do período atual, mais um terço</td></tr>
+<tr><td>Férias vencidas</td><td>Uma remuneração por período, mais um terço. Fora do prazo, em dobro</td></tr>
+<tr><td>Fim antecipado do contrato a prazo</td><td>Remuneração ÷ 30 × dias que faltavam ÷ 2, quando não há a cláusula assecuratória</td></tr>
+<tr><td>Multa do FGTS</td><td>40% do saldo na dispensa sem justa causa e na rescisão indireta, ou 20% no acordo</td></tr>
+<tr><td>Valor líquido</td><td>Soma das verbas, menos INSS, imposto de renda e outros descontos</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> com remuneração de R$ 3.000,00, dez dias de saldo de salário valem R$ 1.000,00. Seis meses de 13º valem R$ 1.500,00. Seis meses de férias valem R$ 1.500,00, mais R$ 500,00 do terço.</p>
+<p>A remuneração é a soma do salário com a média das parcelas variáveis.</p>
 <h2>O que a conta considera</h2>
 <ul>
 <li>Aviso prévio de 30 dias, com mais 3 dias por ano completo, até 90 dias. No pedido de demissão, o desconto se limita a 30 dias.</li>
