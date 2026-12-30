@@ -5,7 +5,7 @@
 - [x] Gravidez no contrato temporário
 ## Calendário ligado ao Instagram (publicação lá às 9h)
 
-- [ ] 30/12: salário não pode cair com a nova jornada
+- [x] 30/12: salário não pode cair com a nova jornada
 - [ ] 31/12: o que muda para o trabalhador CLT na virada do ano
 - [ ] 01/01: licença-paternidade de 10 dias
 - [ ] 02/01: hora extra e divisor 210
