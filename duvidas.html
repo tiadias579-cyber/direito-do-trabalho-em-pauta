@@ -1,0 +1,22 @@
+---
+layout: default
+title: "Dúvidas frequentes sobre direitos do trabalhador"
+description: "Respostas curtas, com a base legal: demissão com atestado, gravidez, justa causa, FGTS, salário atrasado, trabalho sem registro e ação trabalhista."
+permalink: /duvidas-frequentes/
+sem_telefone: true
+---
+<div class="faixa corpo"><h1 class="titulo-pagina">Dúvidas frequentes</h1>
+<div class="texto">
+<p>Respostas curtas para perguntas comuns, cada uma com a sua base. Detalhes do caso podem mudar a conclusão.</p>
+<nav class="indice" aria-label="Perguntas">{% for g in site.data.duvidas %}<div><h2>{{ g.grupo }}</h2><ul>
+{% for q in g.perguntas %}<li><a href="#{{ q.id }}">{{ q.p }}</a></li>
+{% endfor %}</ul></div>{% endfor %}</nav>
+{% for g in site.data.duvidas %}<section class="respostas"><h2>{{ g.grupo }}</h2>
+{% for q in g.perguntas %}<h3 id="{{ q.id }}">{{ q.p }}</h3>
+{{ q.r | markdownify }}<p class="base">Base: {% for b in q.bases %}<a href="{{ b.url }}">{{ b.nome }}</a>{% unless forloop.last %}; {% endunless %}{% endfor %}.</p>
+{% endfor %}</section>
+{% endfor %}
+<p class="nota-lista">Fontes conferidas em 30/12/2026. A legislação e a jurisprudência podem mudar depois dessa data.</p>
+</div>
+{% include outros-guias.html %}
+</div>

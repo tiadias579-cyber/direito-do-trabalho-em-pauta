@@ -1,0 +1,99 @@
+# Dúvidas frequentes. Cada resposta começa pela conclusão e tem ao menos uma base, aberta e conferida.
+- grupo: "Demissão"
+  perguntas:
+    - id: atestado
+      p: "Posso ser demitido enquanto estou de atestado?"
+      r: "Se você está incapaz para o trabalho, a dispensa não encerra o contrato na hora. Para o TST, ela só produz efeitos depois que terminam o afastamento médico ou o benefício do INSS. A dispensa pode ser anulada se a doença tiver relação com o trabalho ou se houver discriminação por doença grave."
+      bases:
+        - {nome: "TST, Ag-Ag-ROT 1073202-32.2024.5.01.0000, que aplica a Súmula nº 371", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7327841476"}
+        - {nome: "TST, Tema 125", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7920025437"}
+        - {nome: "TST, Súmula nº 443", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7959306254"}
+    - id: gravidez
+      p: "A empresa pode demitir uma empregada grávida?"
+      r: "Sem justa causa, não. A garantia vai da confirmação da gravidez até cinco meses depois do parto, mesmo que a empresa não soubesse. E o pedido de demissão da gestante só é válido com a assistência do sindicato ou da autoridade competente."
+      bases:
+        - {nome: "ADCT, art. 10, II, b", url: "https://www.jusbrasil.com.br/topicos/767585158/art-10-adct-de-1988"}
+        - {nome: "TST, Súmula nº 244", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-244-do-tst/1431370076"}
+        - {nome: "TST, Tema 55", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/8010149314"}
+    - id: pedido-de-demissao
+      p: "Pedi demissão. O que recebo?"
+      r: "O salário dos dias trabalhados, o 13º proporcional e as férias vencidas e proporcionais, com um terço. Não há multa do FGTS, saque por causa da saída nem seguro-desemprego. Se você não cumprir o aviso prévio, a empresa pode descontar o valor."
+      bases:
+        - {nome: "CLT, art. 487, § 2º", url: "https://www.jusbrasil.com.br/topicos/10708130/artigo-487-do-decreto-lei-n-5452-de-01-de-maio-de-1943"}
+        - {nome: "Lei nº 8.036/1990, arts. 18 e 20", url: "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm"}
+        - {nome: "TST, RR 20217-07.2023.5.04.0007, que cita a Súmula nº 171", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7920683059"}
+    - id: justa-causa
+      p: "Quem é demitido por justa causa perde tudo?"
+      r: "Não. Continuam devidos o salário dos dias trabalhados e as férias vencidas, com um terço. Pelo entendimento atual do TST, não há 13º nem férias proporcionais. O tribunal ainda vai julgar esse ponto no Tema 96. A justa causa também pode ser contestada na Justiça."
+      bases:
+        - {nome: "CLT, art. 482", url: "https://www.jusbrasil.com.br/topicos/10709394/artigo-482-do-decreto-lei-n-5452-de-01-de-maio-de-1943"}
+        - {nome: "TST, RR 20217-07.2023.5.04.0007", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7920683059"}
+    - id: saque-aniversario
+      p: "Estou no saque-aniversário e fui demitido. Posso sacar o FGTS?"
+      r: "Na dispensa sem justa causa, você saca a multa de 40%, mas o saldo da conta continua retido. Voltar ao saque-rescisão só produz efeito no primeiro dia do 25º mês depois do pedido."
+      bases:
+        - {nome: "Lei nº 8.036/1990, art. 20-A", url: "https://www.jusbrasil.com.br/topicos/234133921/artigo-20a-da-lei-n-8036-de-11-de-maio-de-1990"}
+        - {nome: "TRF da 2ª Região, AG 5008060-68.2026.4.02.0000", url: "https://www.jusbrasil.com.br/jurisprudencia/trf-2/7327892188"}
+    - id: assinar-rescisao
+      p: "Se eu assinar a rescisão, perco o direito de cobrar o que faltou?"
+      r: "Não. A quitação vale apenas para as parcelas escritas no termo. O que não foi pago ainda pode ser cobrado, dentro do prazo."
+      bases:
+        - {nome: "CLT, art. 477, § 2º", url: "https://www.jusbrasil.com.br/topicos/10710324/artigo-477-do-decreto-lei-n-5452-de-01-de-maio-de-1943"}
+- grupo: "Durante o contrato"
+  perguntas:
+    - id: folgas
+      p: "Quantas folgas por semana eu tenho agora?"
+      r: "Duas, desde 16 de dezembro de 2026, com limite de 42 horas de trabalho por semana. Uma das folgas deve ser, de preferência, no domingo, e elas não precisam ser seguidas. Algumas situações têm regra própria."
+      bases:
+        - {nome: "Emenda Constitucional nº 141/2026", url: "https://legis.senado.leg.br/norma/44184944/publicacao/44189027"}
+        - {nome: "STF, ADI 8.041", url: "https://www.jusbrasil.com.br/jurisprudencia/stf/7876256862"}
+    - id: falta-com-atestado
+      p: "A empresa pode descontar a falta com atestado?"
+      r: "Não, se a doença foi comprovada por atestado médico válido. Nos primeiros 15 dias seguidos de afastamento, o salário é pago pela empresa. A partir do 16º dia, o pagamento passa ao INSS, se o benefício for concedido."
+      bases:
+        - {nome: "Lei nº 605/1949, art. 6º", url: "https://www.jusbrasil.com.br/topicos/11703927/artigo-6-da-lei-n-605-de-05-de-janeiro-de-1949"}
+        - {nome: "Lei nº 8.213/1991, art. 60", url: "https://www.jusbrasil.com.br/topicos/11349265/artigo-60-da-lei-n-8213-de-24-de-julho-de-1991"}
+    - id: salario-atrasado
+      p: "Meu salário está atrasado. O que posso fazer?"
+      r: "O salário mensal deve ser pago até o quinto dia útil do mês seguinte. Peça a regularização por escrito e guarde os comprovantes. Quando a empresa descumpre o contrato, a lei permite pedir na Justiça a rescisão indireta, em que a saída ocorre por falta da empresa. O juiz avalia a gravidade em cada caso, por isso parar de trabalhar por conta própria envolve risco."
+      bases:
+        - {nome: "CLT, art. 459, § 1º", url: "https://www.jusbrasil.com.br/topicos/10712827/artigo-459-do-decreto-lei-n-5452-de-01-de-maio-de-1943"}
+        - {nome: "CLT, art. 483, d e § 3º", url: "https://www.jusbrasil.com.br/topicos/10708868/artigo-483-do-decreto-lei-n-5452-de-01-de-maio-de-1943"}
+    - id: fgts-nao-depositado
+      p: "A empresa não deposita meu FGTS. E agora?"
+      r: "Confira o extrato no aplicativo FGTS. A falta de depósitos pode justificar a rescisão indireta, com as verbas de uma dispensa sem justa causa. Há decisões do TST que não a reconheceram quando faltaram apenas um ou poucos meses."
+      bases:
+        - {nome: "TST, Tema 70, aplicado no AIRR 1000268-09.2025.5.02.0316", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7641703002"}
+        - {nome: "TST, RR 10535-96.2026.5.03.0024, um mês sem depósito", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/8010164470"}
+        - {nome: "TST, Ag-AIRR 146-52.2024.5.23.0005, três meses sem depósito", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7931531562"}
+    - id: sem-registro
+      p: "Trabalhei sem registro. Tenho direitos?"
+      r: "Sim, se havia vínculo de emprego: trabalho pessoal, habitual, pago e sob ordens. A empresa tem cinco dias úteis para registrar. Na Justiça, é possível pedir o reconhecimento do vínculo e as verbas do período. Mensagens, comprovantes de pagamento e testemunhas ajudam a provar."
+      bases:
+        - {nome: "CLT, art. 29", url: "https://www.jusbrasil.com.br/topicos/10762468/artigo-29-do-decreto-lei-n-5452-de-01-de-maio-de-1943"}
+        - {nome: "CLT, arts. 2º e 3º", url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm"}
+    - id: gravar-conversa
+      p: "Posso gravar uma conversa com meu chefe?"
+      r: "Quem participa da conversa pode gravar, mesmo sem avisar, e usar a gravação como prova. É o entendimento do STF, seguido pelo TST. Gravar escondido uma conversa só entre outras pessoas é situação diferente."
+      bases:
+        - {nome: "TST, Ag-AIRR 750-26.2024.5.14.0008, que cita o Tema 237 do STF", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7922683784"}
+- grupo: "Ação trabalhista"
+  perguntas:
+    - id: prazo
+      p: "Quanto tempo tenho para entrar com a ação?"
+      r: "Dois anos depois do fim do contrato. A ação alcança as parcelas dos cinco anos anteriores à data em que foi proposta. A [calculadora de prescrição](/calculadora-de-prescricao/) mostra as datas."
+      bases:
+        - {nome: "Constituição Federal, art. 7º, XXIX", url: "https://www.jusbrasil.com.br/topicos/10641213/artigo-7-da-constituicao-federal-de-1988"}
+    - id: custo
+      p: "Preciso pagar para entrar com a ação?"
+      r: "As custas não são cobradas no começo do processo. Quem ganha até R$ 5 mil por mês tem, em princípio, direito à justiça gratuita, mas o juiz pode negar se houver sinais de renda ou patrimônio incompatíveis. Acima desse valor, é preciso provar a falta de recursos. Quem perde algum pedido pode ser condenado a pagar honorários ao advogado da outra parte. Na justiça gratuita, essa cobrança fica suspensa e só pode ocorrer se, em dois anos, ficar provado que a situação financeira mudou."
+      bases:
+        - {nome: "STF, ADC 80, julgada em setembro de 2026 (ConJur)", url: "https://conjur.com.br/2026-set-03/stf-fixa-renda-de-r-5-mil-como-parametro-para-concessao-de-justica-gratuita/"}
+        - {nome: "TST, RRAg 1000666-16.2019.5.02.0073, que aplica a ADI 5.766", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/7930357305"}
+        - {nome: "TRT da 2ª Região, cartilha em linguagem simples", url: "https://ww2.trt2.jus.br/fileadmin/servicos/informacoes/Cartilha_Trabalhista_Linguagem_Simples.pdf"}
+    - id: sem-advogado
+      p: "Sou obrigado a ter advogado?"
+      r: "Não na Vara do Trabalho nem no Tribunal Regional. O próprio trabalhador pode fazer o pedido no setor de atendimento da Justiça do Trabalho. Para recorrer ao TST, o advogado é obrigatório."
+      bases:
+        - {nome: "TST, RR 180553-33.2010.5.05.0000, que cita o art. 791 da CLT e a Súmula nº 425", url: "https://www.jusbrasil.com.br/jurisprudencia/tst/1966931623"}
+        - {nome: "TRT da 2ª Região, cartilha em linguagem simples", url: "https://ww2.trt2.jus.br/fileadmin/servicos/informacoes/Cartilha_Trabalhista_Linguagem_Simples.pdf"}

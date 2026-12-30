@@ -8,6 +8,11 @@ layout: default
 <p class="sub">{{ d.description }}</p>
 <a class="botao" href="{{ d.url | relative_url }}">Ler a publicação</a>
 </div></section>
+<section class="faixa contas-inicio guias-inicio" aria-labelledby="guias"><h2 id="guias">Guias para o trabalhador</h2>
+<p>Páginas fixas para consultar, imprimir e compartilhar.</p>
+<ul>
+{% for par in site.data.guias %}{% assign g = par[1] %}<li><a href="{{ g.url | relative_url }}"><strong>{{ g.nome }}</strong><span>{{ g.resumo }}</span></a></li>
+{% endfor %}</ul></section>
 <section class="faixa contas-inicio" aria-labelledby="calculadoras"><h2 id="calculadoras">Calculadoras</h2>
 <p>As contas são feitas no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
 <ul>

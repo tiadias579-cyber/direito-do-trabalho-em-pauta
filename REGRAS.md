@@ -8,4 +8,5 @@
 6. Não citar nome de parte de processo.
 7. Não repetir tema: conferir `_posts/` e a lista em `PAUTA.md`.
 8. Se houver calculadora do site ligada ao tema, pôr no cabeçalho `calculadora:` com a chave de `_data/calculadoras.yml` (exemplo: `calculadora: rescisao`). O link aparece no fim do texto, e o texto aparece na página da calculadora.
-9. Rodar `python3 ferramentas/conferir.py` e só publicar se passar.
+9. Os guias (`demissao.html`, `documentos.html` e `duvidas.html`, listados em `_data/guias.yml`) seguem as mesmas regras de fontes e de OAB, sem telefone no rodapé (`sem_telefone: true`). Ao mudar uma lei ou entendimento citado neles, corrigir a página e a data de conferência.
+10. Rodar `python3 ferramentas/conferir.py` e só publicar se passar.

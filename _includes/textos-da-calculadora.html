@@ -1,4 +1,6 @@
-{% assign textos = site.posts | where: "calculadora", include.chave %}
-{% if textos.size > 0 %}<nav class="leia" aria-label="Textos sobre o assunto"><h2>Textos sobre o assunto</h2><ul>
+{% assign textos = site.posts | where: "calculadora", include.chave %}{% assign guias = "" | split: "" %}
+{% for par in site.data.guias %}{% if par[1].calculadoras contains include.chave %}{% assign guias = guias | push: par[1] %}{% endif %}{% endfor %}
+{% if textos.size > 0 or guias.size > 0 %}<nav class="leia" aria-label="Textos sobre o assunto"><h2>Textos sobre o assunto</h2><ul>
+{% for g in guias %}<li><a href="{{ g.url | relative_url }}">Guia: {{ g.nome }}</a></li>{% endfor %}
 {% for p in textos limit:4 %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% endfor %}
 </ul></nav>{% endif %}
