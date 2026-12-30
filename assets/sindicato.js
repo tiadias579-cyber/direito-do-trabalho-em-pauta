@@ -82,8 +82,7 @@ const semCPF = n => String(n || "").replace(/[\s-]*\d{3}\.?\d{3}\.?\d{3}-?\d{2}\
 const cod = n => n ? String(n).replace(/\D/g, "").padStart(7, "0") : "";
 function lerEmpresa(d) {
   return { nome: semCPF(d.razao_social), fantasia: semCPF(d.nome_fantasia), situacao: String(d.descricao_situacao_cadastral || "").toLowerCase(), cidade: d.municipio || "", uf: d.uf || "",
-    cnae: cod(d.cnae_fiscal), atividade: d.cnae_fiscal_descricao || "", matriz: d.identificador_matriz_filial === 1, publica: /^1/.test(String(d.codigo_natureza_juridica || "")),
-    outras: (d.cnaes_secundarios || []).filter(x => x.codigo).map(x => ({ cnae: cod(x.codigo), atividade: x.descricao })) };
+    cnae: cod(d.cnae_fiscal), atividade: d.cnae_fiscal_descricao || "", matriz: d.identificador_matriz_filial === 1, publica: /^1/.test(String(d.codigo_natureza_juridica || "")) };
 }
 
 /* Devolve { empresa }, { ausente: true } ou { falha: true }. */
@@ -125,7 +124,7 @@ if (typeof document !== "undefined") {
   const curto = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t;
   const onde = s => s[4] === 0 ? "todo o estado" : s[4].length === 1 ? "só esta cidade" : `${s[4].length} cidades do estado`;
   const ficha = s => {
-    const li = el("li"); li.append(el("strong", s[0]), el("span", s[1] ? curto(s[1], 330) : "Categoria não informada na lista."));
+    const li = el("li"); li.append(el("strong", s[0]), el("span", s[1] ? `Categoria: ${curto(s[1], 330)}` : "Categoria não informada na lista."));
     const p = el("p", `${TIPOS[s[2]]}. Alcance: ${onde(s)}. CNPJ `); p.append(copiar(formatarCNPJ(s[3]))); li.append(p); return li;
   };
 
@@ -143,11 +142,7 @@ if (typeof document !== "undefined") {
     } else saida.append(el("p", "O serviço que informa os dados da empresa não respondeu. Escolha a cidade do trabalho e procure o sindicato pela atividade, ou tente o CNPJ de novo mais tarde."));
 
     const local = el("div", "", "formulario local"), [lu, su] = seletor("Estado do trabalho", [["", "Escolha"], ...UFS.map(u => [u, u])], e ? e.uf : ""), [lc, sc] = seletor("Cidade do trabalho", [["", "Escolha"]]);
-    local.append(lu, lc); let atividade = e ? e.cnae : "";
-    if (e && e.outras.length) {
-      const [la, sa] = seletor("Atividade considerada", [e, ...e.outras].map(o => [o.cnae, o.atividade]), e.cnae); la.className = "largo"; local.append(la);
-      sa.addEventListener("change", () => { atividade = sa.value; listar(); });
-    }
+    local.append(lu, lc); const atividade = e ? e.cnae : "";
     const lista = el("section"); lista.setAttribute("aria-live", "polite"); saida.append(local, lista);
     let vez = 0;
     async function cidades(cidade) {
@@ -165,6 +160,7 @@ if (typeof document !== "undefined") {
       if (sc.value === "") { lista.append(el("p", "Escolha a cidade do trabalho para ver os sindicatos.")); return; }
       const todos = daCidade(d, +sc.value), bons = atividade ? provaveis(todos, atividade) : [];
       if (atividade) lista.append(el("h3", bons.fracos ? "Sindicatos que podem servir" : bons.length === 1 ? "Sindicato mais provável" : bons.length ? "Sindicatos mais prováveis" : "Nenhum sindicato encontrado para essa atividade"));
+      if (atividade) { const p = el("p", "", "aviso-calculo"); p.append(el("strong", "Resultado pela atividade registrada."), ` A consulta usa só a atividade principal que a empresa declarou à Receita Federal: ${e.atividade}. Se na prática ela faz outra coisa, ou se a profissão tem sindicato próprio, o sindicato pode ser outro.`); lista.append(p); }
       if (bons.length) { const ul = el("ul", "", "fichas"); bons.forEach(s => ul.append(ficha(s))); if (bons.fracos) lista.append(el("p", "Nenhum sindicato tem categoria igual à atividade registrada. Estes são os mais próximos.")); lista.append(ul); }
       else if (atividade) lista.append(el("p", "Procure na lista completa abaixo. Se não houver sindicato na cidade, a categoria pode ser representada por uma federação."));
       const det = el("details"), l = el("label", "Procurar por nome ou categoria "), q = el("input"), ul = el("ul", "", "fichas"), n = el("p"); q.type = "search"; l.append(q);
