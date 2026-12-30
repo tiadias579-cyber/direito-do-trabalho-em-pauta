@@ -17,7 +17,7 @@ layout: default
 <p class="partilha"><a href="https://wa.me/?text={{ recado | url_encode | replace: '+', '%20' }}">Enviar este texto pelo WhatsApp</a></p>
 <section class="fontes"><h2>Fontes</h2><ul>
 {% for f in page.fontes %}<li><a href="{{ f.url }}">{{ f.nome }}</a></li>{% endfor %}
-</ul><p>Fontes consultadas em {% include data.html d=page.date %}. A legislação e a jurisprudência podem mudar depois dessa data.</p></section>
+</ul><p>{% if page.atualizado %}Texto atualizado em {% include data.html d=page.atualizado %}. {% endif %}{% assign consulta = page.atualizado | default: page.date %}Fontes consultadas em {% include data.html d=consulta %}. A legislação e a jurisprudência podem mudar depois dessa data.</p></section>
 {% assign mesmos = site.posts | where: "tema", page.tema %}{% assign outros = mesmos | concat: site.posts | uniq %}
 {% if outros.size > 1 %}<nav class="leia" aria-label="Leia também"><h2>Leia também</h2><ul>
 {% assign n = 0 %}{% for p in outros %}{% if p.url != page.url and n < 3 %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
