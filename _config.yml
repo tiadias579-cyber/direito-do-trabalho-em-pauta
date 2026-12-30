@@ -1,4 +1,6 @@
-title: "CLT Direto ao Ponto"
+# title aparece no Google e nos links compartilhados; nome_curto, dentro dos textos e no topo
+title: "CLT Direto ao Ponto, por Tiago Xavier"
+nome_curto: "CLT Direto ao Ponto"
 description: "Informação sobre direitos e deveres nas relações de trabalho, com fontes conferidas."
 url: "https://tiagoxavier.adv.br"
 baseurl: ""
@@ -29,12 +31,15 @@ plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
 exclude: [Gemfile, Gemfile.lock, README.md, REGRAS.md, PAUTA.md, ferramentas, vendor]
+# Notas curtas da página /noticias/, sem página própria para cada uma
+collections:
+  noticias: {output: false}
 defaults:
   # Arquivo de verificação do Google Search Console: não apagar
   - scope: {path: "googleb118605d93ee02e9.html"}
     values: {sitemap: false}
   - scope: {path: ""}
     values:
-      image: {path: /assets/compartilhar.png, width: 1200, height: 630, alt: "Direito do trabalho explicado, com fontes conferidas. Tiago Xavier, OAB/SP 526.154"}
+      image: {path: /assets/compartilhar.png, width: 1200, height: 630, alt: "Direito do trabalho explicado, com fontes conferidas. CLT Direto ao Ponto, por Tiago Xavier, OAB/SP 526.154"}
   - scope: {path: "", type: posts}
     values: {layout: post}

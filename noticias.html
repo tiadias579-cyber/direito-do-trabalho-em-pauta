@@ -1,0 +1,16 @@
+---
+layout: default
+title: Notícias trabalhistas
+description: "Mudanças em leis, decretos, portarias, súmulas e decisões sobre direito do trabalho, em notas curtas e com a fonte oficial."
+permalink: /noticias/
+---
+{% assign notas = site.noticias | sort: "date" | reverse %}
+<div class="faixa corpo"><h1 class="titulo-pagina">Notícias trabalhistas</h1>
+<p class="abre">Mudanças em leis, portarias, súmulas e decisões, com a fonte oficial. Só há nota nova quando existe novidade confirmada.</p>
+{% for n in notas %}<article class="nota-curta" id="{{ n.slug }}">
+<p class="data">{{ n.tipo }}, {% include data.html d=n.date %}</p>
+<h2>{{ n.title }}</h2>
+{{ n.content | markdownify }}
+<p class="origem">Fonte: {% for f in n.fontes %}<a href="{{ f.url }}">{{ f.nome }}</a>{% unless forloop.last %}; {% endunless %}{% endfor %}. Conferida em {% include data.html d=n.conferido %}.</p>
+</article>
+{% endfor %}</div>

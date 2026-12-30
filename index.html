@@ -8,7 +8,12 @@ layout: default
 <p class="sub">{{ d.description }}</p>
 <a class="botao" href="{{ d.url | relative_url }}">Ler a publicação</a>
 </div></section>
-<section class="faixa contas-inicio guias-inicio" aria-labelledby="guias"><h2 id="guias">Guias para o trabalhador</h2>
+{% assign notas = site.noticias | sort: "date" | reverse %}{% if notas.size > 0 %}<section class="faixa novas-inicio" aria-labelledby="noticias"><h2 id="noticias">Notícias</h2>
+<ul>
+{% for n in notas limit:3 %}<li><p class="data">{{ n.tipo }}, {% include data.html d=n.date %}</p><a href="{{ '/noticias/' | relative_url }}#{{ n.slug }}">{{ n.title }}</a></li>
+{% endfor %}</ul>
+<p><a href="{{ '/noticias/' | relative_url }}">Ver todas as notícias</a></p></section>
+{% endif %}<section class="faixa contas-inicio guias-inicio" aria-labelledby="guias"><h2 id="guias">Guias para o trabalhador</h2>
 <p>Páginas fixas para consultar, imprimir e compartilhar.</p>
 <ul>
 {% for par in site.data.guias %}{% assign g = par[1] %}<li><a href="{{ g.url | relative_url }}"><strong>{{ g.nome }}</strong><span>{{ g.resumo }}</span></a></li>
