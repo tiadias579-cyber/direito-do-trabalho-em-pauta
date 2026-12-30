@@ -10,13 +10,14 @@ permalink: /calculadora-de-atualizacao/
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
-<fieldset><legend>Arquivo do PJe-Calc, se tiver</legend>
-<div class="largo">
-<p class="dica">Carregue o arquivo .pjc exportado do PJe-Calc para preencher as parcelas. Ele é lido no seu aparelho e não é enviado.</p>
+<fieldset><legend>Como quer começar</legend>
+<label class="largo">Valores do cálculo <select name="entrada"><option value="manual">Digitar ou colar os valores</option><option value="pjc">Carregar um arquivo do PJe-Calc (.pjc)</option></select><small>Nas duas opções, dá para alterar os valores e escolher os índices de cada período.</small></label>
+<div class="largo" data-se="entrada=pjc">
+<p class="dica">O arquivo é lido no seu aparelho, não é enviado e só preenche as parcelas abaixo.</p>
 <div class="acoes"><label class="botao botao-claro">Carregar arquivo .pjc<input type="file" id="pjc" accept=".pjc,.PJC" class="oculto"></label></div>
 <p id="recado-pjc" role="status"></p>
 </div>
-<label id="escolha-origem" class="largo" hidden>O que usar do arquivo <select name="origem"></select></label>
+<label id="escolha-origem" class="largo" data-se="entrada=pjc" data-pronto="nao" hidden>O que usar do arquivo <select name="origem"></select></label>
 </fieldset>
 <fieldset><legend>O que atualizar</legend>
 <div class="largo">
@@ -31,7 +32,7 @@ permalink: /calculadora-de-atualizacao/
 <label>A ação já foi ajuizada? <select name="ajuizada"><option value="sim">Sim</option><option value="nao">Não</option></select></label>
 <label data-se="ajuizada=sim">Data do ajuizamento <input name="ajuizamento" inputmode="numeric" placeholder="10/05/2024"></label>
 <label>Correção das verbas com data própria <select name="inicioCorrecao"><option value="seguinte">Desde o mês seguinte ao da data</option><option value="proprio">Desde o próprio mês da data</option></select></label>
-<label class="largo">Índices <select name="modo"><option value="auto">Critério atual da Justiça do Trabalho</option><option value="manual">Escolher correção e juros por período</option></select></label>
+<label class="largo">Índices de correção e juros <select name="modo"><option value="auto">Automáticos, pelo critério atual da Justiça do Trabalho</option><option value="manual">Manuais, escolhidos para cada período</option></select></label>
 <p id="ultimos" class="regra largo"></p>
 </fieldset>
 <fieldset data-se="modo=manual"><legend>Correção e juros por período</legend>

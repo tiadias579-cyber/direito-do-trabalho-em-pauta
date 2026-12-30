@@ -227,7 +227,7 @@ if (typeof document !== "undefined") {
     manuais.append(l); numerar(); mostrar(); return l;
   }
   function mostrar() {
-    f.querySelectorAll("[data-se]").forEach(n => { const [c, x] = n.dataset.se.split("="); n.hidden = v(c) !== x; });
+    f.querySelectorAll("[data-se]").forEach(n => { const [c, x] = n.dataset.se.split("="); n.hidden = v(c) !== x || n.dataset.pronto === "nao"; });
     [...manuais.children].forEach(l => [["correcao", "percCorrecao"], ["juros", "percJuros"]].forEach(([a, b]) => { pega(l, b).parentNode.hidden = !/^(mes|periodo)$/.test(pega(l, a).value); }));
   }
   const falha = (c, msg) => { if (c.hasAttribute("aria-invalid")) return; const p = el("span", msg, "erro"); p.id = "erro-" + Math.random().toString(36).slice(2); c.setAttribute("aria-invalid", "true"); c.setAttribute("aria-errormessage", p.id); c.after(p); };
@@ -346,7 +346,7 @@ if (typeof document !== "undefined") {
       if (!x) throw new Error("conteudo");
       pjc = x; const o = f.elements.origem; o.replaceChildren();
       if (x.saldo) o.add(new Option("Saldo da última atualização", "saldo")); if (x.verbas.length) o.add(new Option("Verbas originais, desde o vencimento", "verbas"));
-      $("escolha-origem").hidden = false; usarPjc();
+      $("escolha-origem").dataset.pronto = "sim"; usarPjc();
     } catch (e) { ditoPjc("Não foi possível ler este arquivo. Exporte o cálculo de novo no PJe-Calc ou preencha as parcelas abaixo.", true); }
   });
   f.elements.origem.addEventListener("change", ev => { ev.stopPropagation(); usarPjc(); });
