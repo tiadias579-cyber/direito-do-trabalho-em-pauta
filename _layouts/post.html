@@ -10,6 +10,7 @@ layout: default
 </div></header>
 <div class="faixa corpo">
 <div class="texto">{{ content }}</div>
+{% assign c = site.data.calculadoras[page.calculadora] %}{% if c %}<a class="conta" href="{{ c.url | relative_url }}"><strong>Calculadora: {{ c.nome | downcase }}</strong><span>{{ c.resumo }}</span></a>{% endif %}
 {% if page.instagram %}<a class="insta" href="{{ page.instagram }}">Ver o resumo deste tema no Instagram</a>{% endif %}
 {% capture recado %}{{ page.title }} {{ page.url | absolute_url }}{% endcapture %}
 <p class="partilha"><a href="https://wa.me/?text={{ recado | url_encode | replace: '+', '%20' }}">Enviar este texto pelo WhatsApp</a></p>

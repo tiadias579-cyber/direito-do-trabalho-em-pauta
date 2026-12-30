@@ -3,6 +3,7 @@ title: "Fim da escala 6x1: o que já mudou na jornada de trabalho"
 description: "Desde 16 de dezembro de 2026, o limite é de 42 horas por semana, com dois dias de repouso. Veja o que a emenda e o STF definiram."
 date: 2026-12-29 06:03:00 -0300
 tema: "Jornada de trabalho"
+calculadora: horas-extras
 instagram: "https://www.instagram.com/p/DhiDqjMEeVA/"
 fontes:
   - nome: "Emenda Constitucional nº 141, de 16 de outubro de 2026 (Senado Federal)"

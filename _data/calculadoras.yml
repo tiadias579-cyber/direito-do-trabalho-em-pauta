@@ -1,0 +1,18 @@
+# Calculadoras que aparecem na página inicial e no fim dos textos.
+# A chave (rescisao, horas-extras...) é usada no campo "calculadora:" de cada publicação.
+rescisao:
+  nome: "Rescisão"
+  url: /calculadora-de-rescisao/
+  resumo: "As verbas do fim do contrato, conforme o tipo de contrato e a forma de saída."
+horas-extras:
+  nome: "Horas extras"
+  url: /calculadora-de-horas-extras/
+  resumo: "O valor das horas extras de um mês, antes ou depois de 16/12/2026, com os reflexos."
+atualizacao:
+  nome: "Atualização de cálculos"
+  url: /calculadora-de-atualizacao/
+  resumo: "Correção e juros pelos índices da Justiça do Trabalho ou por índices escolhidos."
+peticao-inicial:
+  nome: "Liquidação da petição inicial"
+  url: /liquidacao-da-peticao-inicial/
+  resumo: "O valor de cada pedido da ação trabalhista e o valor estimado da causa."

@@ -7,4 +7,5 @@
 5. OAB (Provimento 205/2021 e Código de Ética): tom informativo e sóbrio. Proibido: convite para contratar, promessa de resultado, preço, gratuidade, comparação com colegas, autoelogio, resultados obtidos, caso de cliente, sensacionalismo.
 6. Não citar nome de parte de processo.
 7. Não repetir tema: conferir `_posts/` e a lista em `PAUTA.md`.
-8. Rodar `python3 ferramentas/conferir.py` e só publicar se passar.
+8. Se houver calculadora do site ligada ao tema, pôr no cabeçalho `calculadora:` com a chave de `_data/calculadoras.yml` (exemplo: `calculadora: rescisao`). O link aparece no fim do texto, e o texto aparece na página da calculadora.
+9. Rodar `python3 ferramentas/conferir.py` e só publicar se passar.

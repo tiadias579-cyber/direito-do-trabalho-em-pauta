@@ -3,6 +3,7 @@ title: "A jornada caiu para 42 horas. O salário pode cair também?"
 description: "Não. A Emenda Constitucional 141/2026 proíbe reduzir o salário por causa da nova jornada. Veja como a regra funciona para mensalistas, horistas e comissionistas."
 date: 2026-12-30 07:05:52 -0300
 tema: "Salário"
+calculadora: horas-extras
 fontes:
   - nome: "Emenda Constitucional nº 141, de 16 de outubro de 2026, arts. 2º e 4º (Senado Federal)"
     url: "https://legis.senado.leg.br/norma/44184944/publicacao/44189027"
