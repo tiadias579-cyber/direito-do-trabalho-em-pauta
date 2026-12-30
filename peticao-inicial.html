@@ -22,6 +22,25 @@ permalink: /liquidacao-da-peticao-inicial/
 </fieldset>
 <fieldset><legend>Os pedidos</legend>
 <p class="dica largo">Abra cada grupo e marque os pedidos. Os campos aparecem conforme a escolha.</p>
+<div id="jornada">
+<label>Como informar a jornada <select name="modoJornada"><option value="horarios">Pelos horários de trabalho</option><option value="total">Já sei as horas por mês</option></select></label>
+<div id="horarios">
+<p class="dica">Informe o horário cumprido de verdade, com o intervalo em minutos. A página calcula as horas extras, as noturnas, os intervalos e os dias de repouso trabalhados.</p>
+<div class="campos-jornada">
+<label>Escala <select name="escala"><option value="5x2">5x2, segunda a sexta</option><option value="6x1">6x1, segunda a sábado</option><option value="7x0">Todos os dias, sem folga</option><option value="outra">Dias e horários variados</option><option>12x36</option><option>5x1</option><option>4x2</option><option>6x2</option></select></label>
+<label id="campo-feriados">Trabalhava nos feriados? <select name="feriados"><option value="nao">Não</option><option value="sim">Sim, sem folga em troca</option></select></label>
+<label>Limite de horas por dia <input name="limiteDia" inputmode="numeric" maxlength="8" placeholder="Automático" data-hora="lim"><small>Em branco, usa o da escala.</small></label>
+</div>
+<div class="campos-jornada tres" id="horario-habitual">
+<label>Entrada <input name="jh_en" inputmode="numeric" maxlength="8" placeholder="08:00" data-hora="en"></label>
+<label>Saída <input name="jh_sa" inputmode="numeric" maxlength="8" placeholder="18:00" data-hora="sa"></label>
+<label>Intervalo <input name="jh_in" inputmode="numeric" maxlength="8" placeholder="60 min" data-hora="in"></label>
+</div>
+<div id="tabela-semana"><p class="dica">Se algum dia tinha outro horário, ajuste abaixo. Para marcar folga, apague a entrada e a saída.</p>
+<table class="semana"><thead><tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Trabalho</th></tr></thead><tbody id="semana"></tbody></table></div>
+<div id="resumo-jornada" role="status"></div>
+</div>
+</div>
 <div id="pedidos" class="largo"></div>
 <label class="largo">Honorários de sucumbência <select name="honorarios"><option value="0">Não calcular</option><option value="5">5%</option><option value="10">10%</option><option value="15" selected>15%</option></select><small>Aparecem à parte, fora do valor da causa.</small></label>
 <p id="recado" class="largo" role="status"></p>
@@ -40,6 +59,8 @@ permalink: /liquidacao-da-peticao-inicial/
 <li>Os pedidos mensais contam os últimos cinco anos antes do ajuizamento. Dá para informar menos meses em cada um.</li>
 <li>O divisor é 220 até 15/12/2026, 210 depois e 200 a partir de 16/12/2027, ou menor, conforme a jornada do contrato.</li>
 <li>Se houver pedido de insalubridade ou periculosidade, o adicional entra na base da hora.</li>
+<li>Pelos horários, é extra o que passa do limite do dia ou, sem repetir, do limite da semana. Variações de até dez minutos por dia não contam. O intervalo é colocado no meio da jornada.</li>
+<li>Das 22h às 5h, a hora noturna tem 52 minutos e 30 segundos. A hora que é extra e noturna leva os dois adicionais.</li>
 <li>As horas extras e outras parcelas variáveis têm reflexo no repouso semanal. O repouso aumentado repercute nas demais verbas desde 20/03/2023 (Tema 9 do TST).</li>
 <li>Os reflexos em 13º, férias com um terço e aviso prévio usam a média mensal. O FGTS é de 8%, com a multa conforme a forma de saída.</li>
 <li>Os intervalos não concedidos são indenizatórios e não têm reflexos.</li>
