@@ -21,7 +21,7 @@ fontes:
   - nome: "Provimento CNJ nº 209/2025, sobre a consulta a escrituras e procurações"
     url: "https://atos.cnj.jus.br/files/original183941202511246924a66d28851.pdf"
 ---
-O próprio trabalhador e seu advogado podem procurar bens do devedor em consultas abertas ao público e levar o resultado ao processo. Quando a pesquisa do oficial de justiça não encontra nada, o juiz pode pedir que o credor indique o que penhorar.
+Quando a pesquisa do oficial de justiça não encontra bens do devedor, o juiz pode pedir que o credor indique o que penhorar. Algumas consultas abertas ao público ajudam nessa busca.
 
 A lista abaixo partiu de sites sugeridos em uma decisão da Justiça do Trabalho. Os endereços e as condições foram conferidos em 30 de dezembro de 2026.
 
