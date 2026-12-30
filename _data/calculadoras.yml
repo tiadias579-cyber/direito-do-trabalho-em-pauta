@@ -20,3 +20,11 @@ peticao-inicial:
   nome: "Liquidação da petição inicial"
   url: /liquidacao-da-peticao-inicial/
   resumo: "O valor de cada pedido da ação trabalhista e o valor estimado da causa."
+seguro-desemprego:
+  nome: "Seguro-desemprego"
+  url: /calculadora-de-seguro-desemprego/
+  resumo: "O tempo exigido, o número e o valor das parcelas e o prazo para pedir."
+prescricao:
+  nome: "Prescrição"
+  url: /calculadora-de-prescricao/
+  resumo: "O último dia para propor a ação trabalhista e o período que ainda pode ser cobrado."

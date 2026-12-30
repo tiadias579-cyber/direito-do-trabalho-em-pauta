@@ -1,0 +1,83 @@
+---
+layout: default
+title: Calculadora de seguro-desemprego
+description: "Informe as datas e os salários e veja se o tempo de trabalho é suficiente, o número de parcelas, o valor estimado e o prazo para pedir o benefício."
+permalink: /calculadora-de-seguro-desemprego/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Calculadora de seguro-desemprego</h1>
+<div class="texto">
+<p>Veja se o tempo de trabalho é suficiente, quantas parcelas seriam pagas, o valor estimado e o prazo para pedir.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+</div>
+<form id="calculadora" class="formulario" novalidate autocomplete="off">
+<input type="hidden" name="liberado" value="sim"><input type="hidden" name="repetido" value="nao">
+<fieldset><legend>O contrato que terminou</legend>
+<label>Tipo de emprego <select name="vinculo"><option value="clt">Empregado com carteira</option><option value="domestico">Empregado doméstico</option></select></label>
+<label>Como o contrato terminou <select name="forma"><option value="semjusta">Dispensa sem justa causa</option><option value="indireta">Rescisão indireta (falta grave da empresa)</option><option value="pedido">Pedido de demissão</option><option value="acordo">Acordo entre empregado e empresa</option><option value="justacausa">Dispensa por justa causa</option><option value="termo">Fim do prazo, na data prevista</option></select></label>
+<label data-se="liberado=sim">Data de admissão <input type="date" name="admissao"></label>
+<label data-se="liberado=sim">Último dia de trabalho <input type="date" name="saida"></label>
+<label data-se="liberado=sim">Aviso prévio <select name="aviso"><option value="trabalhado">Trabalhado</option><option value="indenizado">Indenizado, pago sem trabalhar</option></select></label>
+</fieldset>
+<fieldset data-se="liberado=sim"><legend>Pedidos anteriores e outros empregos</legend>
+<label>Este pedido de seguro-desemprego é o <select name="vez"><option value="1">Primeiro</option><option value="2">Segundo</option><option value="3">Terceiro ou seguinte</option></select></label>
+<label data-se="repetido=sim">Data da dispensa que deu direito ao último benefício <input type="date" name="ultima"></label>
+<label class="largo"><span data-outros>Teve outros empregos com carteira nos 36 meses antes da dispensa?</span> <select name="outros"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+<label data-se="outros=sim;vinculo=clt">Meses nesses empregos, nos últimos 36 meses <input name="outros36" inputmode="numeric"><small>Não conte empregos já usados em outro pedido.</small></label>
+<label data-se="outros=sim"><span data-janela>Meses nesses empregos, nos últimos 18 meses</span> <input name="outrosJanela" inputmode="numeric"></label>
+</fieldset>
+<fieldset data-se="liberado=sim;vinculo=clt"><legend>Os três últimos salários</legend>
+<label>Último salário (R$) <input name="salario1" inputmode="decimal" data-dinheiro><small>Salário bruto do mês completo, com horas extras e adicionais.</small></label>
+<label>Penúltimo salário (R$) <input name="salario2" inputmode="decimal" data-dinheiro></label>
+<label>Antepenúltimo salário (R$) <input name="salario3" inputmode="decimal" data-dinheiro></label>
+</fieldset>
+<fieldset data-se="liberado=sim"><legend>Situação atual</legend>
+<label class="largo">Alguma destas se aplica? <select name="renda"><option value="nao">Nenhuma</option><option value="emprego">Já tenho novo emprego com carteira</option><option value="inss">Recebo benefício do INSS, exceto auxílio-acidente ou pensão por morte</option><option value="mei">Tenho registro de MEI</option><option value="renda">Tenho outra renda própria suficiente para o sustento</option></select></label>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Calcular</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+{% include aviso-calculadora.html %}
+<noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2>Tempo exigido e número de parcelas</h2>
+<table><thead><tr><th>Pedido</th><th>Tempo exigido</th><th>Parcelas</th></tr></thead><tbody>
+<tr><td>Primeiro</td><td>12 meses nos últimos 18</td><td>4, ou 5 com 24 meses ou mais</td></tr>
+<tr><td>Segundo</td><td>9 meses nos últimos 12</td><td>3, 4 com 12 meses, ou 5 com 24 meses ou mais</td></tr>
+<tr><td>Terceiro ou seguinte</td><td>Cada um dos últimos 6 meses</td><td>3, 4 com 12 meses, ou 5 com 24 meses ou mais</td></tr>
+<tr><td>Doméstico</td><td>15 meses nos últimos 24</td><td>Até 3</td></tr>
+</tbody></table>
+<p>O número de parcelas depende dos meses trabalhados nos 36 meses antes da dispensa. Entre uma dispensa que gerou o benefício e a seguinte são exigidos 16 meses.</p>
+<h2>Como é o valor em 2026</h2>
+<table><thead><tr><th>Média dos três salários</th><th>Valor da parcela</th></tr></thead><tbody>
+<tr><td>Até R$ 2.222,17</td><td>80% da média</td></tr>
+<tr><td>De R$ 2.222,18 a R$ 3.703,99</td><td>R$ 1.777,74, mais 50% do que passar de R$ 2.222,17</td></tr>
+<tr><td>Acima de R$ 3.703,99</td><td>R$ 2.518,65</td></tr>
+</tbody></table>
+<p>A parcela não pode ser menor que o salário mínimo, e os centavos são arredondados para o real seguinte. O empregado doméstico recebe um salário mínimo por parcela. A tabela muda todo ano, em janeiro.</p>
+<h2>O que a calculadora considera</h2>
+<ul>
+<li>Em cada contrato, 15 dias ou mais de trabalho contam como um mês.</li>
+<li>O prazo para pedir vai do 7º ao 120º dia depois da dispensa. Para o doméstico, vai do 7º ao 90º dia.</li>
+<li>O aviso prévio indenizado não entra na contagem. Quando ele mudaria o resultado, a calculadora avisa.</li>
+</ul>
+<h2>O que fica de fora</h2>
+<ul>
+<li>Pescador artesanal, trabalhador resgatado e bolsa de qualificação profissional.</li>
+<li>Parcelas extras autorizadas para setores ou regiões atingidos por crise ou calamidade.</li>
+<li>Programas de demissão voluntária, que em regra não dão direito ao benefício.</li>
+<li>Retomada de parcelas que sobraram de um benefício anterior.</li>
+</ul>
+<p>O pedido é feito no portal do governo ou no aplicativo Carteira de Trabalho Digital. Quem decide é o Ministério do Trabalho e Emprego. Para estimar as verbas da saída, use a <a id="link-rescisao" href="{{ '/calculadora-de-rescisao/' | relative_url }}">calculadora de rescisão</a>.</p>
+</div>
+{% include textos-da-calculadora.html chave="seguro-desemprego" %}
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l7998.htm">Lei nº 7.998/1990, seguro-desemprego</a></li>
+<li><a href="https://www.legisweb.com.br/legislacao/?id=436595">Resolução CODEFAT nº 957/2022, regras do pedido e do pagamento</a></li>
+<li><a href="https://agenciagov.ebc.com.br/noticias/202601/mte-reajusta-valores-do-beneficio-seguro-desemprego">Ministério do Trabalho e Emprego, valores de 2026</a></li>
+<li><a href="https://www.gov.br/pt-br/servicos/solicitar-seguro-desemprego-empregado-domestico">Governo federal, seguro-desemprego do empregado doméstico</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-21/7981658089">TRT da 21ª Região, RORSum 0000202-29.2026.5.21.0010, fim do contrato de experiência</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trf-4/7341508069">TRF da 4ª Região, AC 5003853-85.2026.4.04.7108, contra contar o aviso indenizado</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trf-5/7572643856">TRF da 5ª Região, 0017469-54.2024.4.05.8500, a favor de contar o aviso indenizado</a></li>
+</ul><p>Conferidas em 30/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/seguro-desemprego.js' | relative_url }}"></script>
