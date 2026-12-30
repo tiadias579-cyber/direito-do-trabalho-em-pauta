@@ -3,6 +3,7 @@ title: "Qual é o prazo para pagar a rescisão do contrato de trabalho?"
 description: "A empresa tem até dez dias para pagar as verbas rescisórias e entregar os documentos. O atraso em qualquer das duas obrigações pode gerar multa."
 date: 2026-12-29 06:02:00 -0300
 tema: "Rescisão do contrato"
+calculadora: rescisao
 fontes:
   - nome: "CLT, art. 477 (Jusbrasil)"
     url: "https://www.jusbrasil.com.br/topicos/10710324/artigo-477-do-decreto-lei-n-5452-de-01-de-maio-de-1943"

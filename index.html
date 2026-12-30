@@ -8,6 +8,12 @@ layout: default
 <p class="sub">{{ d.description }}</p>
 <a class="botao" href="{{ d.url | relative_url }}">Ler a publicação</a>
 </div></section>
+<section class="faixa contas-inicio" aria-labelledby="calculadoras"><h2 id="calculadoras">Calculadoras</h2>
+<p>As contas são feitas no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<ul>
+{% for par in site.data.calculadoras %}{% assign c = par[1] %}<li><a href="{{ c.url | relative_url }}"><strong>{{ c.nome }}</strong><span>{{ c.resumo }}</span></a></li>
+{% endfor %}</ul></section>
+<h2 class="faixa titulo-lista">Mais publicações</h2>
 <div class="faixa lista">
 {% for p in site.posts offset:1 limit:30 %}<a class="cartao" href="{{ p.url | relative_url }}"><p class="tema">{{ p.tema }}</p><h2>{{ p.title }}</h2><p class="data">{% include data.html d=p.date %}</p></a>
 {% endfor %}</div>

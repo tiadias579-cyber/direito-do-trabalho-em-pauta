@@ -1,15 +1,29 @@
 ---
 layout: default
 title: Sobre
+description: "Quem responde pelo CLT Direto ao Ponto e como os textos são feitos. Tiago Xavier, OAB/SP 526.154, São Paulo."
 permalink: /sobre/
 ---
 <div class="faixa corpo"><h1 class="titulo-pagina">Sobre</h1>
+{% if site.advogado.foto and site.advogado.foto != "" %}<img class="foto" src="{{ site.advogado.foto | relative_url }}" alt="Foto de {{ site.advogado.nome }}">{% endif %}
 <div class="texto">
-<p>Este blog explica, em linguagem direta, temas de direito do trabalho para empregados e empregadores.</p>
-{% if site.advogado.nome != "" %}<p>Responsável pelo conteúdo: <strong>{{ site.advogado.nome }}</strong>{% if site.advogado.oab != "" %}, {{ site.advogado.oab }}{% endif %}.</p>{% endif %}
-{% if site.advogado.email != "" %}<p>Contato: <a href="mailto:{{ site.advogado.email }}">{{ site.advogado.email }}</a></p>{% endif %}
-<p>Telefone e WhatsApp: <a href="https://wa.me/{{ site.advogado.whatsapp }}">{{ site.advogado.telefone }}</a></p>
+<p>O {{ site.title }} explica, em linguagem direta, temas de direito do trabalho para empregados e empregadores.</p>
+<h2>Responsável pelo conteúdo</h2>
+<p><strong>{{ site.advogado.nome }}</strong> é advogado trabalhista em {{ site.advogado.cidade }}, inscrito na {{ site.advogado.oab }}, e responde pelos textos e pelas calculadoras deste site.</p>
+{% comment %} Formação e experiência: acrescentar aqui o texto que Tiago enviar. {% endcomment %}
+<h2>Como os textos são feitos</h2>
+<ul>
+<li>Cada texto responde a uma pergunta sobre a relação de trabalho.</li>
+<li>As leis e decisões usadas ficam indicadas no fim, com o link para consulta.</li>
+<li>O advogado confere o texto antes da publicação.</li>
+</ul>
+<h2>As calculadoras</h2>
+<p>As <a href="{{ '/calculadoras/' | relative_url }}">calculadoras</a> mostram a conta de cada parcela e as regras aplicadas. O resultado é uma estimativa.</p>
 <h2>Limites do conteúdo</h2>
 <p>As informações são gerais e educativas. Cada situação depende de fatos, documentos e normas coletivas próprias.</p>
+<h2>Contato</h2>
+<p>E-mail: <a href="mailto:{{ site.advogado.email }}">{{ site.advogado.email }}</a></p>
+<p>Telefone e WhatsApp: <a href="https://wa.me/{{ site.advogado.whatsapp }}">{{ site.advogado.telefone }}</a></p>
+<p>Seus dados: veja a <a href="{{ '/privacidade/' | relative_url }}">política de privacidade</a>.</p>
 </div>
 </div>

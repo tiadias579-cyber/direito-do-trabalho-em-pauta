@@ -3,6 +3,7 @@ import re, sys, pathlib
 raiz = pathlib.Path(__file__).resolve().parent.parent
 proibidos = ["entre em contato", "agende", "consulta gratuita", "fale conosco", "whatsapp", "melhor advogado",
              "causa ganha", "garantimos", "contrate", "sem custo", "ligue agora", "clique aqui"]
+calcs = (raiz / "_data/calculadoras.yml").read_text(encoding="utf-8")
 erros, titulos = [], {}
 for p in sorted((raiz / "_posts").glob("*.md")):
     t = p.read_text(encoding="utf-8")
@@ -13,6 +14,8 @@ for p in sorted((raiz / "_posts").glob("*.md")):
     for c in ("title", "description", "date", "tema"):
         if not re.search(rf"^{c}: *\S", cab, re.M): erros.append(f"{p.name}: falta {c}")
     if len(re.findall(r'^\s+url: *"https://', cab, re.M)) < 2: erros.append(f"{p.name}: menos de duas fontes")
+    calc = re.search(r"^calculadora: *(\S+)", cab, re.M)
+    if calc and not re.search(rf"^{re.escape(calc[1])}:", calcs, re.M): erros.append(f"{p.name}: calculadora desconhecida '{calc[1]}'")
     n = len(corpo.split())
     if not 220 <= n <= 900: erros.append(f"{p.name}: {n} palavras")
     for x in proibidos:

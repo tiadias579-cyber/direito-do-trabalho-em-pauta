@@ -1,0 +1,4 @@
+{% assign textos = site.posts | where: "calculadora", include.chave %}
+{% if textos.size > 0 %}<nav class="leia" aria-label="Textos sobre o assunto"><h2>Textos sobre o assunto</h2><ul>
+{% for p in textos limit:4 %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% endfor %}
+</ul></nav>{% endif %}
