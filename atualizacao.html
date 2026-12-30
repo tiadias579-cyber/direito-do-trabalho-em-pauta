@@ -1,0 +1,97 @@
+---
+layout: default
+title: Atualização de cálculos trabalhistas
+description: "Atualize valores trabalhistas pelos índices da Justiça do Trabalho ou por índices de correção e juros escolhidos para cada período."
+permalink: /calculadora-de-atualizacao/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Atualização de cálculos trabalhistas</h1>
+<div class="texto">
+<p>Corrija valores trabalhistas e some os juros, pelos índices da Justiça do Trabalho ou pelos índices que você indicar para cada período.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+</div>
+<form id="calculadora" class="formulario" novalidate autocomplete="off">
+<fieldset><legend>Arquivo do PJe-Calc, se tiver</legend>
+<div class="largo">
+<p class="dica">Carregue o arquivo .pjc exportado do PJe-Calc para preencher as parcelas. Ele é lido no seu aparelho e não é enviado.</p>
+<div class="acoes"><label class="botao botao-claro">Carregar arquivo .pjc<input type="file" id="pjc" accept=".pjc,.PJC" class="oculto"></label></div>
+<p id="recado-pjc" role="status"></p>
+</div>
+<label id="escolha-origem" class="largo" hidden>O que usar do arquivo <select name="origem"></select></label>
+</fieldset>
+<fieldset><legend>O que atualizar</legend>
+<div class="largo">
+<p class="dica">Em verba mensal, como salário ou hora extra, informe o mês trabalhado (05/2024). Em verba com data própria, como a rescisão, informe a data do vencimento (10/05/2024). Para atualizar um cálculo pronto, informe a data até a qual ele já foi atualizado e separe o principal dos juros, que vão no campo “Juros antes”.</p>
+<div id="parcelas"></div>
+<div class="acoes"><button type="button" id="mais-parcela" class="botao botao-claro">Acrescentar parcela</button></div>
+<p class="dica depois">Dá para colar do Excel, nesta ordem: descrição, mês ou data, valor e juros. Para abater um pagamento, use o valor com sinal de menos e a data em que foi pago.</p>
+</div>
+</fieldset>
+<fieldset><legend>Datas e índices</legend>
+<label>Atualizar até <input name="fim" inputmode="numeric" placeholder="30/11/2026"></label>
+<label>A ação já foi ajuizada? <select name="ajuizada"><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+<label data-se="ajuizada=sim">Data do ajuizamento <input name="ajuizamento" inputmode="numeric" placeholder="10/05/2024"></label>
+<label>Correção das verbas com data própria <select name="inicioCorrecao"><option value="seguinte">Desde o mês seguinte ao da data</option><option value="proprio">Desde o próprio mês da data</option></select></label>
+<label class="largo">Índices <select name="modo"><option value="auto">Critério atual da Justiça do Trabalho</option><option value="manual">Escolher correção e juros por período</option></select></label>
+<p id="ultimos" class="regra largo"></p>
+</fieldset>
+<fieldset data-se="modo=manual"><legend>Correção e juros por período</legend>
+<div class="largo">
+<p class="dica">Escolha um índice ou informe o seu próprio percentual, por mês ou pelo período inteiro. Os períodos não podem se sobrepor.</p>
+<div class="acoes"><button type="button" id="copiar" class="botao botao-claro">Partir do critério atual</button></div>
+<p id="recado" role="status"></p>
+<div id="periodos"></div>
+<div class="acoes"><button type="button" id="mais-periodo" class="botao botao-claro">Acrescentar período</button></div>
+</div>
+<label class="largo">Forma dos juros <select name="soma"><option value="simples">Simples, com soma das taxas</option><option value="composto">Compostos, com juros sobre juros</option></select><small>O TST tem decidido pela SELIC simples. Use a forma composta só se a decisão do caso mandar.</small></label>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Atualizar</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+{% include aviso-calculadora.html %}
+<noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2>O critério atual da Justiça do Trabalho</h2>
+<table><thead><tr><th>Período</th><th>Correção</th><th>Juros</th></tr></thead><tbody>
+<tr><td>Antes do ajuizamento</td><td>IPCA-E</td><td>TRD (Lei 8.177/1991, art. 39, <em>caput</em>)</td></tr>
+<tr><td>Do ajuizamento até 29/08/2024</td><td colspan="2">Só a SELIC, que já reúne correção e juros</td></tr>
+<tr><td>A partir de 30/08/2024, com ação ajuizada</td><td>IPCA</td><td>Taxa legal, que é a SELIC menos a inflação e nunca fica abaixo de zero</td></tr>
+</tbody></table>
+<p>Esse critério vem da decisão do STF na ADC 58, da Lei 14.905/2024 e da SDI-1 do TST. Se a decisão definitiva do processo fixou outro índice de forma expressa, ela prevalece. Nesse caso, use os índices por período.</p>
+<h2>O que a conta considera</h2>
+<ul>
+<li>A correção começa no mês seguinte ao trabalhado ou ao da data informada (Súmula 381 do TST). Se a decisão mandar corrigir a rescisão desde o próprio mês, mude a opção.</li>
+<li>Os índices de correção entram por mês inteiro, inclusive no mês da data final, como no PJe-Calc. Na mudança de critério no meio do mês, entram na proporção dos dias.</li>
+<li>Os juros são contados por dia, a partir do dia seguinte à data ou do dia 1º do mês seguinte ao trabalhado.</li>
+<li>Os juros de cada período são somados e aplicados sobre o valor já corrigido, sem juros sobre juros.</li>
+<li>A taxa legal é a divulgada pelo Banco Central, que usa o IPCA-15 na conta.</li>
+<li>Os juros já somados em um cálculo anterior recebem só a correção, sem novos juros.</li>
+<li>Se um índice do mês ainda não foi publicado, a conta repete o último e avisa no resultado.</li>
+</ul>
+<h2>O que é lido do arquivo .pjc</h2>
+<ul>
+<li>O saldo da última atualização, com principal, FGTS, juros e pagamentos já abatidos, ou as verbas originais, para refazer a conta desde o vencimento.</li>
+<li>A data do ajuizamento e o critério usado no arquivo, que é apenas informado.</li>
+<li>Não são lidos INSS, imposto de renda, honorários, custas e multas da atualização.</li>
+</ul>
+<h2>O que fica de fora</h2>
+<ul>
+<li>Dívidas da Fazenda Pública, que seguem regras próprias.</li>
+<li>INSS, imposto de renda, honorários e custas. Se já tiver esses valores, lance cada um como parcela apenas se seguir o mesmo critério.</li>
+<li>Datas anteriores a 2015 pelos índices da página. Para elas, use percentual informado.</li>
+</ul>
+<p>Alguns tribunais regionais aplicam detalhes diferentes, como o IPCA no lugar do IPCA-E depois de 30/08/2024 na fase anterior à ação. O resultado também pode ter diferença em relação ao PJe-Calc, por causa da contagem dos dias, dos arredondamentos e do desconto do INSS antes dos juros.</p>
+</div>
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7929657967">TST, Ag-AIRR 375-43.2023.5.09.0026, que transcreve o critério da SDI-1 (E-ED-RR 713-03.2010.5.04.0029)</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/6344572092">TST, RR 20347-12.2014.5.04.0007, SELIC simples</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/7977035754">TRT da 9ª Região, ROT 1541-84.2025.5.09.0594, ação ajuizada depois de 30/08/2024</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L14905.htm">Lei nº 14.905/2024, correção e juros no Código Civil</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l8177.htm">Lei nº 8.177/1991, art. 39</a></li>
+<li><a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.7478/dados?formato=json&amp;dataInicial=01/01/2026">Banco Central, série 7478, IPCA-15 e IPCA-E</a></li>
+<li><a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&amp;dataInicial=01/01/2026">Banco Central, série 433, IPCA</a></li>
+<li><a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/dados?formato=json&amp;dataInicial=01/01/2026">Banco Central, série 4390, SELIC do mês</a></li>
+<li><a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.7811/dados?formato=json&amp;dataInicial=01/01/2026">Banco Central, série 7811, TR</a></li>
+<li><a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.29543/dados?formato=json&amp;dataInicial=01/08/2024">Banco Central, série 29543, taxa legal</a></li>
+</ul><p>Conferidas em 30/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/atualizacao.js' | relative_url }}"></script>
