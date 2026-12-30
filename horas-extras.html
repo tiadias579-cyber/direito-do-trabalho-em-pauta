@@ -8,6 +8,7 @@ permalink: /calculadora-de-horas-extras/
 <div class="texto">
 <p>Estime as horas extras de um mês e os reflexos em repouso, 13º, férias, aviso prévio e FGTS, pela regra de antes ou de depois de 16/12/2026.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <fieldset><legend>Quando as horas foram feitas</legend>
@@ -67,6 +68,27 @@ permalink: /calculadora-de-horas-extras/
 {% include aviso-calculadora.html %}
 <noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
 <div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>O mês:</strong> escolha o mês em que as horas foram feitas. A página aplica a regra da época e separa os períodos se ela mudou no meio do mês.</li>
+<li><strong>O salário:</strong> informe o valor bruto e as parcelas fixas. Na jornada semanal, use a do contrato.</li>
+<li><strong>Adicionais e reflexos:</strong> deixe 50% e 20%, ou troque pelos percentuais da norma coletiva. Diga se as horas são habituais e se o contrato terminou, porque isso define os reflexos.</li>
+<li><strong>As horas:</strong> informe o total do mês ou escolha a planilha. No total, não repita a mesma hora em dois campos.</li>
+<li><strong>A planilha:</strong> escolha a escala e o horário habitual, clique em preencher e ajuste os dias diferentes. Também dá para colar do Excel ou carregar um arquivo.</li>
+</ol>
+<h2>Como cada valor é calculado</h2>
+<table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Valor da hora</td><td>Salário e parcelas fixas ÷ divisor</td></tr>
+<tr><td>Hora extra diurna</td><td>Horas × valor da hora × 1,5</td></tr>
+<tr><td>Hora extra noturna</td><td>Horas de relógio × 8 ÷ 7 × valor da hora × 1,2 × 1,5</td></tr>
+<tr><td>Repouso ou feriado trabalhado</td><td>Horas × valor da hora × 2</td></tr>
+<tr><td>Reflexo no repouso (DSR)</td><td>Até 15/12/2026, horas extras ÷ dias úteis × domingos e feriados. Depois, horas extras ÷ 6</td></tr>
+<tr><td>Reflexo no 13º</td><td>Total do mês ÷ 12</td></tr>
+<tr><td>Reflexo nas férias</td><td>Total do mês ÷ 12, mais um terço</td></tr>
+<tr><td>Reflexo no aviso prévio</td><td>Total do mês ÷ 12 ÷ 30 × dias de aviso</td></tr>
+<tr><td>FGTS e multa</td><td>8% sobre as parcelas que têm FGTS, e 40% desse valor, ou 20% no acordo</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> com salário de R$ 2.200,00 e divisor 220, a hora vale R$ 10,00. Dez horas extras com 50% somam R$ 150,00. Em um mês com 25 dias úteis e 5 domingos e feriados, o reflexo no repouso é de R$ 30,00.</p>
 <h2>O que muda em 16/12/2026</h2>
 <p>A jornada máxima cai de 44 para 42 horas por semana, sem redução do salário. Por isso, o divisor passa de 220 para 210 e a hora fica mais cara. Em 16/12/2027, a jornada máxima passa a 40 horas e o divisor, a 200.</p>
 <table><thead><tr><th>Período</th><th>Jornada máxima</th><th>Divisor</th></tr></thead><tbody>

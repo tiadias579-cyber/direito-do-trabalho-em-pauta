@@ -8,6 +8,7 @@ permalink: /simulador-da-nova-jornada/
 <div class="texto">
 <p>Informe a escala e o salário de antes de 16/12/2026 e veja o que muda em cada data: horas por semana, folgas, divisor e valor da hora.</p>
 <p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <fieldset><legend>A jornada antes de 16/12/2026</legend>
@@ -31,6 +32,24 @@ permalink: /simulador-da-nova-jornada/
 {% include aviso-calculadora.html %}
 <noscript><p>O simulador precisa de JavaScript ativado no navegador.</p></noscript>
 <div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>A escala:</strong> escolha a que era cumprida antes de 16/12/2026. Na 6x1 e na 5x2, informe as horas por semana do contrato. Na 5x1, na 4x2 e na 6x2, informe as horas de trabalho por dia.</li>
+<li><strong>Horas:</strong> não conte o intervalo nem as horas extras.</li>
+<li><strong>O salário:</strong> informe o valor bruto, por mês ou por hora.</li>
+<li><strong>Situação especial:</strong> marque se a empresa atende contrato com a administração pública ou se há diploma superior com remuneração alta. Nesses casos, a regra é outra.</li>
+</ol>
+<h2>Como cada valor é calculado</h2>
+<table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Horas por semana</td><td>A jornada do contrato, até o limite de cada data: 44, 42 e 40 horas</td></tr>
+<tr><td>Média nas escalas por ciclo</td><td>Horas por dia × dias trabalhados ÷ dias do ciclo × 7</td></tr>
+<tr><td>Divisor</td><td>Horas por semana × 5</td></tr>
+<tr><td>Valor da hora</td><td>Salário do mês ÷ divisor</td></tr>
+<tr><td>Valor da hora de quem recebe por hora</td><td>Valor atual × horas de antes ÷ horas de depois</td></tr>
+<tr><td>Hora extra</td><td>Valor da hora, mais o adicional</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> com salário de R$ 2.200,00 e 44 horas por semana, a hora vale R$ 10,00 até 15/12/2026, R$ 10,48 depois e R$ 11,00 a partir de 16/12/2027. A hora extra com 50% passa de R$ 15,00 para R$ 15,71 e, depois, R$ 16,50.</p>
+<p>Nas escalas por ciclo, como a 12x36, o divisor é o geral de cada data: 220, 210 e 200.</p>
 <h2>O calendário da mudança</h2>
 <table><thead><tr><th>Período</th><th>Limite por semana</th><th>Folgas</th><th>Divisor</th></tr></thead><tbody>
 <tr><td>Até 15/12/2026</td><td>44 horas</td><td>1</td><td>220</td></tr>
