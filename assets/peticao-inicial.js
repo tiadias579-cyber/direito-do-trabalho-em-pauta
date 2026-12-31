@@ -46,7 +46,7 @@ function fatorDsr(s) {
    Mesmos critérios da calculadora de horas extras: é extra o que passa do limite do dia ou, sem repetir, da semana. */
 const CICLOS = { "12x36": [1, 2], "5x1": [5, 6], "4x2": [4, 6], "6x2": [6, 8] };
 const regraEm = t => REGRAS.reduce((a, r) => r.inicio <= t ? r : a, REGRAS[0]), peso = n => n ? 8 / 7 : 1;
-const limiteDiario = (escala, semanal, limite) => escala === "12x36" ? 720 : escala === "5x2" ? semanal * 12 : semanal === limite ? 480 : Math.min(480, semanal * 10);
+const limiteDiario = (escala, semanal, limite) => escala === "12x36" ? 720 : escala === "5x2" ? (limite === 44 ? Math.min(480, semanal * 12) : semanal * 12) : semanal === limite ? 480 : Math.min(480, semanal * 10);
 function minutosDe(d, doze) {
   const fim = d.sa <= d.en ? d.sa + 1440 : d.sa, corta = d.en + Math.floor((fim - d.en - d.int) / 2), l = [];
   // Jornada que cobre toda a noite e continua depois das 5h: Súmula 60, II, do TST, fora da 12x36
@@ -280,7 +280,7 @@ function liquidar(e) {
     avisos.push((js.length > 1 ? `A conta usou ${js.length} horários: ${js.map(j => `de ${dataBR(j.de)} a ${dataBR(j.x - DIA)}`).join("; ")}.` : "As horas partem do mesmo horário em todo o período.") + " Férias, faltas e afastamentos não foram descontados. Para descontar, informe menos meses no pedido, que contam do fim do contrato para trás.");
     const fora = Object.entries(PELOS_HORARIOS).filter(([k, x]) => !e.pedidos[k] && soma(x.qtd) >= .1).map(([, x]) => `${x.nome} (${num(soma(x.qtd))} h por mês)`);
     if (fora.length) avisos.push(`Os horários também indicam ${fora.length > 1 ? fora.slice(0, -1).join(", ") + " e " + fora[fora.length - 1] : fora[0]}, sem pedido marcado.`);
-    if (tem(j => j.escala === "5x2" && !j.limiteDia) && c.comExtras) avisos.push("Na escala 5x2, a conta aceita como válida a compensação do sábado, com até 8h48 por dia no contrato de 44 horas. Para pedir como extra tudo o que passa de oito horas, informe 8h no limite por dia.");
+    if (tem(j => j.escala === "5x2" && !j.limiteDia && j.de < utc(2026, 12, 16)) && e.semanais > 40 && c.comExtras) avisos.push("Na escala 5x2, a conta presume o limite de oito horas por dia até 15/12/2026. Se havia acordo válido para compensar o sábado, informe 8h48, ou o limite combinado, no limite por dia.");
     if (tem(j => nova(j) && ["5x1", "6x2"].includes(j.escala))) avisos.push("Desde 16/12/2026 são dois repousos por semana. Na escala informada, algumas semanas têm menos que isso, e a dobra desses dias não está na conta.");
     if (tem(j => nova(j) && !CICLOS[j.escala] && j.dias.filter(Boolean).length > 5)) avisos.push("Desde 16/12/2026 são dois repousos por semana. Sem compensação válida, o trabalho no segundo dia de repouso é pago em dobro, e a conta o separa das horas extras.");
     if (tem(j => j.escala === "12x36")) avisos.push("Na 12x36, é extra só o que passa de 12 horas no plantão. Os feriados se consideram compensados (CLT, art. 59-A).");
