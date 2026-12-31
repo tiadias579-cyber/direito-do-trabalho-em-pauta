@@ -44,6 +44,7 @@ permalink: /calculadora-de-atualizacao/
 <label>Correção das verbas com data própria <select name="inicioCorrecao"><option value="seguinte">Desde o mês seguinte ao da data</option><option value="proprio">Desde o próprio mês da data</option></select></label>
 <label class="largo">Índices de correção e juros <select name="modo"><option value="auto">Automáticos, pelo critério atual da Justiça do Trabalho</option><option value="manual">Manuais, escolhidos para cada período</option></select></label>
 <label class="largo">Índices negativos <select name="negativas"><option value="aplicar">Aplicar como foram publicados</option><option value="zerar">Contar como zero</option></select><small>Vale para correção e juros, mês a mês. Os tribunais se dividem sobre a deflação. Siga o que a decisão do processo mandar.</small></label>
+<label class="largo">Base dos juros <select name="baseJuros"><option value="bruto">Valor corrigido inteiro</option><option value="seminss">Valor corrigido sem o INSS do empregado</option></select><small>Os tribunais se dividem sobre esse desconto. Siga o que a decisão do processo mandar. Na segunda opção, informe o INSS em cada parcela.</small></label>
 <p id="ultimos" class="regra largo"></p>
 </fieldset>
 <fieldset data-se="modo=manual"><legend>Correção e juros por período</legend>
@@ -71,6 +72,7 @@ permalink: /calculadora-de-atualizacao/
 <li><strong>Pagamentos:</strong> informe a data, o valor, a verba e, se quiser, uma observação. A data define até quando o valor pago recebeu correção e juros.</li>
 <li><strong>Datas e índices:</strong> informe a data final e a do ajuizamento. No modo automático, a página escolhe os índices. No manual, defina os de cada período.</li>
 <li><strong>Índices negativos:</strong> escolha se a deflação reduz a correção ou se o mês conta como zero.</li>
+<li><strong>Base dos juros:</strong> a página usa o valor corrigido inteiro. Se a decisão mandar descontar antes o INSS do empregado, mude a opção e informe o INSS de cada parcela, em reais ou em percentual.</li>
 </ol>
 <h2>Como cada valor é calculado</h2>
 <table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
@@ -78,6 +80,7 @@ permalink: /calculadora-de-atualizacao/
 <tr><td>Valor corrigido</td><td>Valor original × correção acumulada</td></tr>
 <tr><td>Taxa de juros</td><td>Soma das taxas de cada período, contadas por dia</td></tr>
 <tr><td>Juros</td><td>Valor corrigido × taxa de juros</td></tr>
+<tr><td>Juros com desconto do INSS</td><td>(Valor corrigido − INSS corrigido) × taxa de juros</td></tr>
 <tr><td>Juros já somados antes</td><td>Recebem só a correção</td></tr>
 <tr><td>Saldo depois de um pagamento</td><td>Valor atualizado até a data do pagamento − valor pago</td></tr>
 <tr><td>Total</td><td>Valor corrigido + juros + juros anteriores corrigidos − pagamentos</td></tr>
@@ -102,6 +105,7 @@ permalink: /calculadora-de-atualizacao/
 <li>O pagamento é dividido entre as parcelas da verba escolhida, na proporção do saldo de cada uma. O que passar do saldo fica fora da conta.</li>
 <li>Há decisões que mandam abater primeiro os juros e outras que dividem o pagamento entre juros e principal. Também há decisões nos dois sentidos sobre os índices negativos.</li>
 <li>Os juros já somados em um cálculo anterior recebem só a correção, sem novos juros.</li>
+<li>Quando o INSS do empregado sai da base dos juros, ele continua dentro do total, que é bruto. Há decisões que mandam descontar antes e outras que proíbem, com base na Súmula 200 do TST.</li>
 <li>Se um índice do mês ainda não foi publicado, a conta repete o último e avisa no resultado.</li>
 </ul>
 <h2>O que é lido do arquivo .pjc</h2>
@@ -128,6 +132,9 @@ permalink: /calculadora-de-atualizacao/
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/7977035754">TRT da 9ª Região, ROT 1541-84.2025.5.09.0594, ação ajuizada depois de 30/08/2024</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-2/7564745665">TRT da 2ª Região, índices negativos sem efeito no crédito</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/5972239488">TRT da 9ª Região, índices negativos aplicados</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-1/6706341087">TRT da 1ª Região, desconto do INSS antes dos juros</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-13/7682597008">TRT da 13ª Região, juros sem o desconto do INSS</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-5/6753569624">TRT da 5ª Região, juros sem o desconto do INSS e Súmula 200 do TST</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-1/7328309242">TRT da 1ª Região, pagamento abatido primeiro dos juros</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/7980219272">TRT da 9ª Região, abatimento proporcional entre juros e principal</a></li>
 <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L14905.htm">Lei nº 14.905/2024, correção e juros no Código Civil</a></li>

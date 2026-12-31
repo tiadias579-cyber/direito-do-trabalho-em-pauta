@@ -23,21 +23,12 @@ function periodos(ano, mes) {
   return REGRAS.map((r, i) => ({ ...r, de: Math.max(de, r.inicio), ate: Math.min(ate, i + 1 < REGRAS.length ? REGRAS[i + 1].inicio - DIA : Infinity) }))
     .filter(p => p.de <= p.ate);
 }
-function pascoa(a) {
-  const c = a % 19, b = Math.floor(a / 100), d = a % 100, e = Math.floor(b / 4), f = b % 4, g = Math.floor((8 * b + 13) / 25);
-  const h = (19 * c + b - e - g + 15) % 30, i = Math.floor(d / 4), k = d % 4, l = (32 + 2 * f + 2 * i - h - k) % 7, m = Math.floor((c + 11 * h + 22 * l) / 451);
-  const n = h + l - 7 * m + 114;
-  return utc(a, Math.floor(n / 31), n % 31 + 1);
-}
-function feriados(a) {
-  const l = [[1, 1], [4, 21], [5, 1], [9, 7], [10, 12], [11, 2], [11, 15], [12, 25]].map(([m, d]) => utc(a, m, d));
-  if (a >= 2024) l.push(utc(a, 11, 20)); // Lei nº 14.759/2023
-  l.push(pascoa(a) - 2 * DIA);
-  return l;
-}
+// lugar: { uf, cidade }, de assets/feriados.js. Sem estado, só os feriados nacionais
+const TABELA_FERIADOS = typeof FERIADOS !== "undefined" ? FERIADOS : require("./feriados.js");
+const feriados = (a, lugar) => [...TABELA_FERIADOS.datas(a, lugar && lugar.uf, lugar && lugar.cidade)];
 // Dias úteis de segunda a sábado; repousos são domingos e feriados
-function calendario(de, ate, locais) {
-  const fer = feriados(new Date(de).getUTCFullYear());
+function calendario(de, ate, locais, lugar) {
+  const fer = feriados(new Date(de).getUTCFullYear(), lugar);
   let uteis = 0, repousos = 0;
   for (let t = de; t <= ate; t += DIA) if (new Date(t).getUTCDay() === 0 || fer.includes(t)) repousos++; else uteis++;
   const n = Math.min(locais || 0, uteis - 1);
@@ -86,7 +77,7 @@ function calcular(e) {
       if (p.dsr === "sexto") { usouSexto = true; dsr = por("Reflexo no repouso semanal (DSR)", (d + n) / 6, `${reais(centavos(d + n))} ÷ 6`, "dsr"); }
       else {
         usouCalendario = true;
-        const c = calendario(p.de, p.ate, e.horas[i].feriados);
+        const c = calendario(p.de, p.ate, e.horas[i].feriados, e.lugar);
         dsr = por("Reflexo no repouso semanal (DSR)", (d + n) / c.uteis * c.repousos, `${reais(centavos(d + n))} ÷ ${c.uteis} dias úteis × ${c.repousos} domingos e feriados`, "dsr");
       }
     }
@@ -143,12 +134,12 @@ const diaSemana = t => new Date(t).getUTCDay();
 const inicioSemana = t => t - (diaSemana(t) + 6) % 7 * DIA;
 
 // Dias do mês, mais os do mês anterior que completam a primeira semana
-function montarPlanilha(ano, mes, escala, horario, primeiro) {
+function montarPlanilha(ano, mes, escala, horario, primeiro, lugar) {
   const de = utc(ano, mes, 1), ate = utc(ano, mes + 1, 1) - DIA, ciclo = ESCALAS[escala], dias = [];
-  const nacionais = [...feriados(ano - 1), ...feriados(ano)], base = utc(ano, mes, primeiro || 1);
+  const dosFeriados = [...feriados(ano - 1, lugar), ...feriados(ano, lugar)], base = utc(ano, mes, primeiro || 1);
   for (let t = inicioSemana(de); t <= ate; t += DIA) {
     const s = diaSemana(t), doisRepousos = regraEm(t).limite < 44;
-    let tipo, trabalha;
+    let tipo, trabalha, antes;
     if (ciclo) {
       trabalha = (((t - base) / DIA) % ciclo[1] + ciclo[1]) % ciclo[1] < ciclo[0];
       tipo = trabalha ? "trabalho" : escala === "12x36" ? "folga" : "repouso";
@@ -157,10 +148,21 @@ function montarPlanilha(ano, mes, escala, horario, primeiro) {
       trabalha = escala === "6x1" ? s !== 0 : escala === "5x2" && tipo === "trabalho";
     }
     // Na 12x36, os feriados se consideram compensados (CLT, art. 59-A, parágrafo único)
-    if (escala !== "12x36" && tipo !== "repouso" && nacionais.includes(t)) { tipo = "feriado"; trabalha = false; }
-    dias.push({ t, tipo, m: trabalha && horario ? [...horario] : [null, null, null, null], doMes: t >= de });
+    if (escala !== "12x36" && tipo !== "repouso" && dosFeriados.includes(t)) { antes = tipo; tipo = "feriado"; trabalha = false; }
+    dias.push({ t, tipo, m: trabalha && horario ? [...horario] : [null, null, null, null], doMes: t >= de, antes });
   }
+  dias.escala = escala;
   return dias;
+}
+// Troca de estado ou cidade: marca os novos feriados e devolve o tipo anterior aos que saíram. Diz quantos dias marcados já tinham horário
+function trocarFeriados(dias, antigo, novo) {
+  let comHorario = 0; const anos = [...new Set(dias.map(d => new Date(d.t).getUTCFullYear()))], de = new Set(anos.flatMap(a => feriados(a, antigo))), para = new Set(anos.flatMap(a => feriados(a, novo)));
+  if (dias.escala === "12x36") return 0;
+  dias.forEach(d => {
+    if (de.has(d.t) && !para.has(d.t) && d.tipo === "feriado") d.tipo = d.antes || "trabalho";
+    else if (para.has(d.t) && !de.has(d.t) && d.tipo !== "repouso" && d.tipo !== "feriado") { d.antes = d.tipo; d.tipo = "feriado"; if (d.doMes && d.m.some(x => x !== null)) comHorario++; }
+  });
+  return comHorario;
 }
 // Limite diário, em minutos: 8h, ou 12h na 12x36. "8h24" e "8h48" são as opções com compensação em cinco dias; número é o limite informado
 function limiteDiario(escala, semanal, limite, opcao) {
@@ -172,7 +174,7 @@ function limiteDiario(escala, semanal, limite, opcao) {
 }
 // Conta minuto a minuto: é extra o que passa do limite do dia ou, sem repetir, do limite da semana
 function apurar(dias, o) {
-  const ps = periodos(o.ano, o.mes), doze = o.escala === "12x36", fer = [...feriados(o.ano - 1), ...feriados(o.ano)];
+  const ps = periodos(o.ano, o.mes), doze = o.escala === "12x36", fer = [...feriados(o.ano - 1, o.lugar), ...feriados(o.ano, o.lugar)];
   const horas = ps.map(() => ({ diurnas: 0, noturnas: 0, repouso: 0, feriados: 0, total: 0 })), linhas = [], erros = [], avisos = [];
   let semana = NaN, acumulado = 0, semIntervalo = 0, longos = 0;
   const trabalhou = [];
@@ -231,7 +233,7 @@ function apurar(dias, o) {
   return { horas, linhas, erros, avisos };
 }
 
-if (typeof module !== "undefined") module.exports = { montarPlanilha, limiteDiario, apurar, calcular, periodos, calendario, pascoa, utc };
+if (typeof module !== "undefined") module.exports = { montarPlanilha, limiteDiario, apurar, calcular, periodos, calendario, trocarFeriados, feriados, utc };
 
 if (typeof document !== "undefined") {
   const f = document.getElementById("calculadora"), saida = document.getElementById("resultado"), regra = document.getElementById("regra");
@@ -257,6 +259,8 @@ if (typeof document !== "undefined") {
   const intervalo = p => p.de === p.ate ? dataBR(p.de) : `${dataBR(p.de)} a ${dataBR(p.ate)}`;
   // Planilha: um modelo por mês, para não perder o que já foi digitado ao trocar de mês
   const NOMES = { trabalho: "Trabalho", repouso: "Repouso", feriado: "Feriado", folga: "Folga ou falta" }, SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  FERIADOS.ligar(f.elements.uf, f.elements.cidade);
+  const lugar = () => ({ uf: v("uf"), cidade: v("cidade") }); let ondeEstava = lugar();
   const guardadas = new Map(), corpo = document.getElementById("dias"), recado = document.getElementById("recado");
   const lerHora = s => {
     s = String(s).trim().toLowerCase(); if (!s) return null;
@@ -267,12 +271,12 @@ if (typeof document !== "undefined") {
   const duracao = m => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
   const planilha = () => {
     const chave = v("ano") + "-" + v("mes");
-    if (!guardadas.has(chave)) guardadas.set(chave, montarPlanilha(+v("ano"), +v("mes"), "outra"));
+    if (!guardadas.has(chave)) guardadas.set(chave, montarPlanilha(+v("ano"), +v("mes"), "outra", null, 1, lugar()));
     return guardadas.get(chave);
   };
   const semanal = () => v("forma") === "hora" || v("jornada") === "maxima" ? 0 : v("jornada") === "outra" ? num("semanais") || 0 : v("jornada") === "divisor" ? (num("divisor") || 0) / 5 : +v("jornada");
   const opcaoDia = () => v("regraDia") === "outro" ? lerHora(v("limiteDia")) || 0 : v("regraDia");
-  const conferePonto = () => apurar(planilha(), { ano: +v("ano"), mes: +v("mes"), escala: v("escala"), semanal: semanal(), limiteDia: opcaoDia() });
+  const conferePonto = () => apurar(planilha(), { ano: +v("ano"), mes: +v("mes"), escala: v("escala"), semanal: semanal(), limiteDia: opcaoDia(), lugar: lugar() });
   const atualizaExtras = () => {
     const a = conferePonto();
     [...corpo.rows].forEach((tr, i) => {
@@ -319,7 +323,7 @@ if (typeof document !== "undefined") {
     const cheios = h.filter(x => x !== null);
     if (h.some(Number.isNaN) || cheios.length % 2) { const p = el("span", "Preencha a entrada e a saída no formato 08:00.", "erro"); f.elements.h0.after(p); f.elements.h0.focus(); return; }
     const primeiro = Math.min(31, Math.max(1, parseInt(v("primeiro"), 10) || 1));
-    guardadas.set(v("ano") + "-" + v("mes"), montarPlanilha(+v("ano"), +v("mes"), v("escala"), cheios.length ? h : null, primeiro));
+    guardadas.set(v("ano") + "-" + v("mes"), montarPlanilha(+v("ano"), +v("mes"), v("escala"), cheios.length ? h : null, primeiro, lugar()));
     recado.className = ""; desenhar(); recado.textContent = cheios.length ? "Planilha preenchida. Ajuste os dias em que o horário foi diferente." : "Os dias foram marcados pela escala. Faltam os horários.";
     if (calculou) rodar(false);
   });
@@ -390,7 +394,7 @@ if (typeof document !== "undefined") {
         return;
       }
     }
-    const r = calcular({ escala: dias ? v("escala") : "", mes: +v("mes"), ano: +v("ano"), forma: v("forma"), salario: dinheiro(v("salario")), parcelas: dinheiro(v("parcelas")), jornada: v("jornada"),
+    const r = calcular({ lugar: lugar(), escala: dias ? v("escala") : "", mes: +v("mes"), ano: +v("ano"), forma: v("forma"), salario: dinheiro(v("salario")), parcelas: dinheiro(v("parcelas")), jornada: v("jornada"),
       semanais: num("semanais"), divisor: num("divisor"), adicional: num("adicional"), noturno: num("noturno"), habituais: v("habituais") === "sim", fim: v("fim"), diasAviso: parseInt(v("diasAviso"), 10),
       horas: dias ? ponto.horas : [0, 1].map(i => ({ diurnas: horas(v("diurnas" + i)), noturnas: horas(v("noturnas" + i)), repouso: horas(v("repouso" + i)), feriados: Math.max(0, parseInt(v("feriados" + i), 10) || 0) })) });
     f.querySelectorAll(".erro").forEach(n => n.remove());
@@ -419,6 +423,11 @@ if (typeof document !== "undefined") {
     if (i !== undefined) { if (k === undefined) planilha()[i].tipo = ev.target.value; else gravar(+i, +k, ev.target.value); atualizaExtras(); if (calculou) rodar(false); return; }
     if (/^(h\d|limiteDia)$/.test(ev.target.name)) { const m = lerHora(ev.target.value); if (m !== null && !Number.isNaN(m)) ev.target.value = escreve(m); if (desenhada) atualizaExtras(); }
     if (ev.target.dataset.dinheiro !== undefined && ev.target.value) { const n = dinheiro(ev.target.value); ev.target.value = n ? n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ""; }
+    if (/^(uf|cidade)$/.test(ev.target.name)) {
+      let n = 0; guardadas.forEach(d => { const k = trocarFeriados(d, ondeEstava, lugar()); if (d === desenhada) n = k; }); ondeEstava = lugar();
+      recado.className = ""; recado.textContent = n ? `Os feriados do lugar foram marcados na planilha, ${n > 1 ? `e ${n} deles têm` : "e um deles tem"} horário lançado. Se houve folga, apague o horário.` : "";
+      if (desenhada) desenhar(true);
+    }
     mostrar(); if (desenhada) atualizaExtras(); if (calculou) rodar(false);
   });
   mostrar();
