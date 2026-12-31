@@ -162,10 +162,10 @@ function montarPlanilha(ano, mes, escala, horario, primeiro) {
   }
   return dias;
 }
-// Limite diário automático, em minutos
+// Limite diário automático, em minutos. Na 5x2, 8h até 15/12/2026 (a compensação do sábado é informada por quem usa) e 8h24 na fase de 42 horas
 function limiteDiario(escala, semanal, limite) {
   if (escala === "12x36") return 720;
-  if (escala === "5x2") return semanal * 12;
+  if (escala === "5x2") return limite === 44 ? Math.min(480, semanal * 12) : semanal * 12;
   return semanal === limite ? 480 : Math.min(480, semanal * 10);
 }
 // Conta minuto a minuto: é extra o que passa do limite do dia ou, sem repetir, do limite da semana
@@ -209,6 +209,7 @@ function apurar(dias, o) {
   });
   if (semIntervalo) avisos.push(`Há ${semIntervalo} dia(s) com mais de seis horas de trabalho e intervalo menor que uma hora. O tempo de intervalo suprimido pode gerar um pagamento próprio, com acréscimo de 50%, que não está nesta conta.`);
   if (longos) avisos.push(`Há ${longos} dia(s) com mais de dez horas de trabalho, limite comum da jornada com horas extras. Todas as horas são devidas mesmo assim.`);
+  if (o.escala === "5x2" && !o.limiteDia && (o.semanal || 44) > 40 && ps.some(p => p.limite === 44)) avisos.push("Na escala 5x2, a conta presume o limite de oito horas por dia até 15/12/2026. Se havia acordo válido para compensar o sábado, informe 8h48, ou o limite combinado, no limite de horas por dia.");
   if (!doze) {
     let semanas = 0;
     for (let t = dias[0].t; t + 6 * DIA <= dias[dias.length - 1].t; t += 7 * DIA)
@@ -358,7 +359,7 @@ if (typeof document !== "undefined") {
     });
     if (ps.length > 1 && v("modo") === "dias") regra.textContent = "A regra muda no meio deste mês. A planilha aplica a de cada data.";
     const L = ps.map(p => duracao(Math.round(limiteDiario(v("escala"), Math.min(p.limite, semanal() || p.limite), p.limite))));
-    document.getElementById("limite-auto").textContent = `Em branco, usa ${[...new Set(L)].join(" e depois ")}.`;
+    document.getElementById("limite-auto").textContent = `Em branco, usa ${[...new Set(L)].join(" e depois ")}.${v("escala") === "5x2" && ps[0].limite === 44 && (semanal() || 44) > 40 ? " Se havia compensação do sábado, informe 8h48 ou o limite combinado." : ""}`;
     if (v("modo") === "dias") desenhar();
   };
   const tabela = (titulo, itens, rotuloTotal, total, nota) => {
