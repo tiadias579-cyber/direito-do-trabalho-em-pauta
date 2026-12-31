@@ -137,8 +137,8 @@ function acumular(e, periodos, p, t, ctx) {
   return { f, j, coberto, passos };
 }
 
-const TIPOS = { principal: "Principal", fgts: "FGTS", inss: "INSS", ir: "Imposto de renda", custas: "Custas", honorarios: "Honorários", outro: "Outro" };
-const tipoPeloNome = s => /fgts/i.test(s) ? "fgts" : /inss|previdenci/i.test(s) ? "inss" : /imposto de renda|\birr?f?\b/i.test(s) ? "ir" : /custas/i.test(s) ? "custas" : /honor[aá]rio/i.test(s) ? "honorarios" : "principal";
+const TIPOS = { principal: "Principal", dano: "Dano moral", fgts: "FGTS", inss: "INSS", ir: "Imposto de renda", custas: "Custas", honorarios: "Honorários", outro: "Outro" };
+const tipoPeloNome = s => /danos? (morais|moral|existencia|est[eé]tico)/i.test(s) ? "dano" : /fgts/i.test(s) ? "fgts" : /inss|previdenci/i.test(s) ? "inss" : /imposto de renda|\birr?f?\b/i.test(s) ? "ir" : /custas/i.test(s) ? "custas" : /honor[aá]rio/i.test(s) ? "honorarios" : "principal";
 // O pagamento só alcança parcelas da mesma verba já vencidas na data em que foi feito
 const alcanca = (g, p) => (g.tipo === "todos" || g.tipo === (p.tipo || "principal")) && (p.mes ? p.mes <= g.data.slice(0, 7) : p.dia <= g.data);
 
@@ -155,15 +155,21 @@ function abater(g, itens, proporcional) {
   return { ...g, antes, usado, nosJuros, noPrincipal: cent(usado - nosJuros), depois: cent(antes - usado), sobra: cent(g.valor - usado) };
 }
 
+// Dano moral: desde o ajuizamento, e não do arbitramento (SDI-1 do TST, E-RR 202-65.2011.5.04.0030, depois da ADC 58)
+const danoDesdeAcao = (parcelas, ajuizamento) => parcelas.map(p => ajuizamento && p.tipo === "dano" ? { ...p, mes: undefined, dia: soma(ajuizamento, -1), desdeAcao: true } : p);
+
 function calcular(e) {
   const repetidos = new Set(), ctx = { repetidos, zerar: e.zerar }, avisos = [];
+  e = { ...e, parcelas: danoDesdeAcao(e.parcelas, e.manual ? null : e.ajuizamento) };
+  const danos = e.parcelas.some(p => p.desdeAcao);
   const inicio = e.parcelas.map(comeco).reduce(min);
   const periodos = e.manual || criterio(e.ajuizamento, inicio, e.fim);
+  // Desconto do INSS antes dos juros: só a parte do principal que não é INSS rende juros. O total continua bruto
   // p: principal; a: juros já somados antes, que recebem só a correção; j: juros desta conta
-  const itens = e.parcelas.map(p => ({ ...p, inicio: comeco(p), p: p.valor, a: p.juros || 0, j: 0, f0: 1, j0: 0, correcao: 0, acrescido: 0, abatido: 0 }));
+  const itens = e.parcelas.map(p => ({ ...p, inicio: comeco(p), p: p.valor, a: p.juros || 0, j: 0, rende: e.semInss && p.valor ? 1 - (p.inss || 0) / p.valor : 1, f0: 1, j0: 0, correcao: 0, acrescido: 0, abatido: 0 }));
   const avancar = (i, t) => {
     const s = acumular(e, periodos, i, t, ctx), g = s.f / i.f0, x = e.composto ? (1 + s.j) / (1 + i.j0) - 1 : s.j - i.j0;
-    const p = cent(i.p * g), a = cent(i.a * g), j = cent(i.j * g * (e.composto ? 1 + x : 1) + i.p * g * x);
+    const p = cent(i.p * g), a = cent(i.a * g), j = cent(i.j * g * (e.composto ? 1 + x : 1) + i.p * g * i.rende * x);
     i.correcao = cent(i.correcao + p - i.p + a - i.a); i.acrescido = cent(i.acrescido + j - i.j);
     Object.assign(i, { p, a, j, f0: s.f, j0: s.j }); return s;
   };
@@ -178,6 +184,8 @@ function calcular(e) {
   if (repetidos.size) avisos.push(`Ainda sem índice publicado até a data final: ${[...repetidos].map(k => `${NOMES[k]} (último: ${ultimo(k).split("-").reverse().join("/")})`).join(", ")}. Nos meses que faltam, a conta repete o último valor conhecido.`);
   if (itens.some(i => i.falta > 0)) avisos.push("Há dias sem nenhum período manual correspondente. Neles, a conta não aplica correção nem juros.");
   if (itens.some(i => i.inicio > e.fim)) avisos.push("Há parcela com data posterior à data final. Ela entrou na soma sem atualização.");
+  if (danos) avisos.push("O dano moral foi atualizado desde o ajuizamento, como decide a SDI-1 do TST depois da ADC 58. O critério da Súmula 439, com correção só a partir da decisão que fixou o valor, foi superado. Se a decisão do processo mandar contar de outra data, escolha a verba “Outro”.");
+  if (e.semInss) avisos.push(itens.some(i => i.inss) ? "Os juros incidiram sobre o valor corrigido sem a parte do INSS do empregado. O INSS continua dentro do total, porque só saiu da base dos juros. Os tribunais se dividem sobre esse desconto." : "Foi escolhido descontar o INSS antes dos juros, mas nenhuma parcela tem INSS informado. Os juros incidiram sobre o valor inteiro.");
   if (itens.some(i => i.valor < 0)) avisos.push("As parcelas com valor negativo foram atualizadas pelo mesmo critério e descontadas do total. Para abater um pagamento já feito, use a parte de pagamentos.");
   if (!e.zerar && itens.some(i => i.fator < 1)) avisos.push("Os índices negativos deixaram a correção de alguma parcela abaixo do valor original. Há decisões que mandam manter o valor nominal nesse caso.");
   pagamentos.filter(g => g.sobra > 0).forEach(g => avisos.push(`O pagamento de ${dataBR(g.data)} passou do saldo que podia abater. A diferença de ${g.sobra.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} ficou fora da conta.`));
@@ -252,8 +260,8 @@ if (typeof document !== "undefined") {
   function novaParcela(d = {}) {
     const l = el("div", "", "linha linha-parcela"); l.setAttribute("role", "group");
     l.append(campo("Descrição", "nome", { value: d.nome || "" }), escolha("Verba", "tipo", Object.entries(TIPOS)), campo("Mês ou data", "data", { value: d.data || "", placeholder: "05/2024", inputMode: "text" }),
-      campo("Valor (R$)", "valor", { value: d.valor || "" }), campo("Juros antes (R$)", "juros", { value: d.juros || "" }), remover(l, corpo, 1, novaParcela));
-    pega(l, "tipo").value = d.tipo || tipoPeloNome(d.nome || ""); corpo.append(l); numerar(); return l;
+      campo("Valor (R$)", "valor", { value: d.valor || "" }), campo("Juros antes (R$)", "juros", { value: d.juros || "" }), campo("INSS do empregado (R$ ou %)", "inss", { placeholder: "150,00 ou 9%" }), remover(l, corpo, 1, novaParcela));
+    pega(l, "tipo").value = d.tipo || tipoPeloNome(d.nome || ""); pega(l, "inss").parentNode.hidden = v("baseJuros") !== "seminss"; corpo.append(l); numerar(); return l;
   }
   function novoPagamento() {
     const l = el("div", "", "linha linha-pagamento"); l.setAttribute("role", "group");
@@ -269,6 +277,7 @@ if (typeof document !== "undefined") {
     manuais.append(l); numerar(); mostrar(); return l;
   }
   function mostrar() {
+    [...corpo.children].forEach(l => { pega(l, "inss").parentNode.hidden = v("baseJuros") !== "seminss"; });
     f.querySelectorAll("[data-se]").forEach(n => { const [c, x] = n.dataset.se.split("="); n.hidden = v(c) !== x || n.dataset.pronto === "nao"; });
     [...manuais.children].forEach(l => [["correcao", "percCorrecao"], ["juros", "percJuros"]].forEach(([a, b]) => { pega(l, b).parentNode.hidden = !/^(mes|periodo)$/.test(pega(l, a).value); }));
   }
@@ -281,11 +290,13 @@ if (typeof document !== "undefined") {
     const linhas = [...corpo.children].filter(l => !vazia(l));
     if (!linhas.length) falha(pega(corpo.children[0], "valor"), "Informe ao menos uma parcela.");
     return linhas.map((l, i) => {
-      const d = lerData(pega(l, "data").value), valor = numero(pega(l, "valor").value), js = pega(l, "juros").value.trim(), juros = js ? numero(js) : 0;
+      const semData = !pega(l, "data").value.trim() && v2(l, "tipo") === "dano" && v("modo") === "auto" && v("ajuizada") === "sim", d = semData ? { dia: (lerData(v("ajuizamento")) || {}).dia || "2020-01-01" } : lerData(pega(l, "data").value), valor = numero(pega(l, "valor").value), si = v("baseJuros") === "seminss" ? pega(l, "inss").value.trim() : "", inss = !si ? 0 : cent(/%\s*$/.test(si) ? valor * percentual(si) / 100 : numero(si)), js = pega(l, "juros").value.trim(), juros = js ? numero(js) : 0;
       if (!d) falha(pega(l, "data"), "Use o mês, como 05/2024, ou a data, como 10/05/2024.");
       if (Number.isNaN(valor)) falha(pega(l, "valor"), "Informe o valor.");
       if (Number.isNaN(juros)) falha(pega(l, "juros"), "Informe só o valor em reais.");
-      return { nome: pega(l, "nome").value.trim() || `Parcela ${i + 1}`, tipo: v2(l, "tipo"), ...d, valor, juros };
+      if (Number.isNaN(inss)) falha(pega(l, "inss"), "Informe o valor ou o percentual, como 9%.");
+      else if (inss < 0 || (inss && inss > valor)) falha(pega(l, "inss"), "O INSS não pode ser maior que o valor da parcela.");
+      return { nome: pega(l, "nome").value.trim() || `Parcela ${i + 1}`, tipo: v2(l, "tipo"), ...d, valor, juros, inss };
     });
   }
   function lerPagamentos(parcelas, fim) {
@@ -331,14 +342,14 @@ if (typeof document !== "undefined") {
 
   function rodar(focar) {
     limpar(); saida.replaceChildren(); saida.hidden = true; ultimoCalculo = null;
-    const manual = v("modo") === "manual", parcelas = lerParcelas(), fim = dia(f.elements.fim);
-    const aj = !manual && v("ajuizada") === "sim" ? dia(f.elements.ajuizamento) : null, ps = manual ? lerPeriodos() : null, pagamentos = lerPagamentos(parcelas, fim);
+    const manual = v("modo") === "manual", fim = dia(f.elements.fim), aj = !manual && v("ajuizada") === "sim" ? dia(f.elements.ajuizamento) : null, parcelas = danoDesdeAcao(lerParcelas(), aj);
+    const ps = manual ? lerPeriodos() : null, pagamentos = lerPagamentos(parcelas, fim);
     if (!f.querySelector("[aria-invalid]")) {
       const msg = conferirAlcance(parcelas, ps || criterio(aj, parcelas.map(comeco).reduce(min), fim), fim);
       if (msg) falha(msg.startsWith("Não há") ? f.elements.fim : pega([...corpo.children].find(l => !vazia(l)), "data"), msg);
     }
     const ruim = f.querySelector("[aria-invalid]"); if (ruim) { if (focar) ruim.focus(); return; }
-    const r = calcular({ parcelas, fim, ajuizamento: aj, manual: ps, proprio: v("inicioCorrecao") === "proprio", composto: manual && v("soma") === "composto", zerar: v("negativas") === "zerar", pagamentos, proporcional: v("ordem") === "proporcional" });
+    const r = calcular({ parcelas, fim, ajuizamento: aj, manual: ps, proprio: v("inicioCorrecao") === "proprio", composto: manual && v("soma") === "composto", zerar: v("negativas") === "zerar", semInss: v("baseJuros") === "seminss", pagamentos, proporcional: v("ordem") === "proporcional" });
     ultimoCalculo = r; saida.hidden = false;
     const topo = el("div", "", "total"), h = el("h2", `Valor atualizado até ${dataBR(fim)}, estimado`); h.tabIndex = -1;
     topo.append(h, el("p", reais(r.total), "valor"), el("p", `${reais(r.correcao)} de correção e ${reais(r.acrescido)} de juros acrescentados.${r.abatido ? ` ${reais(r.abatido)} de pagamentos abatidos.` : ""}`));
@@ -349,8 +360,8 @@ if (typeof document !== "undefined") {
     saida.append(lista("Resumo", resumo));
     if (r.pagamentos.length) saida.append(lista("Pagamentos", r.pagamentos.map(g => ({ nome: `${dataBR(g.data)}, ${g.tipo === "todos" ? "todo o débito" : TIPOS[g.tipo]}${g.obs ? `: ${g.obs}` : ""}`, valor: reais(g.valor),
       contas: [`Saldo na data: ${reais(g.antes)}`, `Abatido dos juros: ${reais(g.nosJuros)}. Do principal: ${reais(g.noPrincipal)}`, `Saldo depois do pagamento: ${reais(g.depois)}`] })), "O saldo é o das verbas que o pagamento alcança. Depois de cada data, correção e juros incidem só sobre o que restou."));
-    saida.append(lista("Conta de cada parcela", r.itens.map(i => ({ nome: `${i.nome} (${i.mes ? i.mes.split("-").reverse().join("/") : dataBR(i.dia)})`, valor: reais(i.total),
-      contas: i.abatido ? [`Valor original: ${reais(i.valor)}${i.juros ? `, mais ${reais(i.juros)} de juros anteriores` : ""}`, `Correção: ${reais(i.correcao)}. Juros: ${reais(i.acrescido)}`, `Pagamentos abatidos: ${reais(i.abatido)}`, `Saldo do principal: ${reais(i.corrigido)}. Saldo dos juros: ${reais(cent(i.anteriores + i.jurosNovos))}`] : [`Corrigido: ${reais(i.valor)} × ${fat(i.fator)} = ${reais(i.corrigido)}`, `Juros: ${pct(i.taxaJuros)} = ${reais(i.jurosNovos)}`].concat(i.juros ? [`Juros já somados: ${reais(i.juros)} × ${fat(i.fator)} = ${reais(i.anteriores)}`] : []) }))));
+    saida.append(lista("Conta de cada parcela", r.itens.map(i => ({ nome: `${i.nome} (${i.desdeAcao ? "desde o ajuizamento" : i.mes ? i.mes.split("-").reverse().join("/") : dataBR(i.dia)})`, valor: reais(i.total),
+      contas: i.abatido ? [`Valor original: ${reais(i.valor)}${i.juros ? `, mais ${reais(i.juros)} de juros anteriores` : ""}`, `Correção: ${reais(i.correcao)}. Juros${i.rende < 1 ? ", sem o INSS na base" : ""}: ${reais(i.acrescido)}`, `Pagamentos abatidos: ${reais(i.abatido)}`, `Saldo do principal: ${reais(i.corrigido)}. Saldo dos juros: ${reais(cent(i.anteriores + i.jurosNovos))}`] : [`Corrigido: ${reais(i.valor)} × ${fat(i.fator)} = ${reais(i.corrigido)}`, `Juros: ${pct(i.taxaJuros)}${i.rende < 1 ? ` sobre ${reais(cent(i.corrigido * i.rende))}, sem o INSS,` : ""} = ${reais(i.jurosNovos)}`].concat(i.juros ? [`Juros já somados: ${reais(i.juros)} × ${fat(i.fator)} = ${reais(i.anteriores)}`] : []) }))));
     const antiga = r.itens.reduce((a, b) => b.inicio < a.inicio ? b : a), s = el("section");
     s.append(el("h3", "Índices de cada período"), el("p", `Acumulados da parcela mais antiga, ${antiga.nome}.`));
     const t = el("table"), th = el("tr"); ["Período", "Correção", "Juros"].forEach(x => th.append(el("th", x))); const tb = el("tbody"), hd = el("thead"); hd.append(th);
@@ -363,11 +374,11 @@ if (typeof document !== "undefined") {
   function baixar() {
     const n = (x, c) => x.toLocaleString("pt-BR", { useGrouping: false, minimumFractionDigits: c, maximumFractionDigits: c });
     const t = s => { s = String(s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-    const pg = ultimoCalculo.pagamentos, L = [["Parcela", "Verba", "Mês ou data", "Valor", "De", "Até", "Correção", "Correção %", "Juros", "Juros %", "Fator final", "Juros % total", ...(pg.length ? ["Pagamentos abatidos", "Saldo do principal", "Saldo dos juros anteriores", "Saldo dos juros", "Saldo total"] : ["Corrigido", "Juros anteriores corrigidos", "Juros", "Total"])].map(t).join(";")];
-    ultimoCalculo.itens.forEach(i => (i.passos.length ? i.passos : [null]).forEach((p, k) => L.push([t(i.nome), t(TIPOS[i.tipo]), t(i.mes ? i.mes.split("-").reverse().join("/") : dataBR(i.dia)), k ? "" : n(i.valor, 2),
+    const pg = ultimoCalculo.pagamentos, ci = ultimoCalculo.itens.some(i => i.rende < 1), L = [["Parcela", "Verba", "Mês ou data", "Valor", ...(ci ? ["INSS fora da base dos juros"] : []), "De", "Até", "Correção", "Correção %", "Juros", "Juros %", "Fator final", "Juros % total", ...(pg.length ? ["Pagamentos abatidos", "Saldo do principal", "Saldo dos juros anteriores", "Saldo dos juros", "Saldo total"] : ["Corrigido", "Juros anteriores corrigidos", "Juros", "Total"])].map(t).join(";")];
+    ultimoCalculo.itens.forEach(i => (i.passos.length ? i.passos : [null]).forEach((p, k) => L.push([t(i.nome), t(TIPOS[i.tipo]), t(i.desdeAcao ? "Desde o ajuizamento" : i.mes ? i.mes.split("-").reverse().join("/") : dataBR(i.dia)), k ? "" : n(i.valor, 2), ...(ci ? [k ? "" : n(i.inss || 0, 2)] : []),
       ...(p ? [dataBR(p.de), dataBR(p.ate), t(p.correcao ? NOMES[p.correcao] || "Informado" : "Nenhuma"), n(p.c * 100, 6), t(p.juros ? NOMES[p.juros] || "Informado" : "Nenhum"), n(p.x * 100, 6)] : ["", "", "", "", "", ""]),
       ...(k ? Array(pg.length ? 7 : 6).fill("") : [n(i.fator, 8), n(i.taxaJuros * 100, 6), ...(pg.length ? [n(i.abatido, 2)] : []), n(i.corrigido, 2), n(i.anteriores, 2), n(i.jurosNovos, 2), n(i.total, 2)])].join(";"))));
-    L.push([t("Total"), "", "", n(ultimoCalculo.principal, 2), "", "", "", "", "", "", "", "", ...(pg.length ? [n(ultimoCalculo.abatido, 2)] : []), n(ultimoCalculo.corrigido, 2), n(ultimoCalculo.anteriores, 2), n(ultimoCalculo.jurosNovos, 2), n(ultimoCalculo.total, 2)].join(";"));
+    L.push([t("Total"), "", "", n(ultimoCalculo.principal, 2), ...(ci ? [""] : []), "", "", "", "", "", "", "", "", ...(pg.length ? [n(ultimoCalculo.abatido, 2)] : []), n(ultimoCalculo.corrigido, 2), n(ultimoCalculo.anteriores, 2), n(ultimoCalculo.jurosNovos, 2), n(ultimoCalculo.total, 2)].join(";"));
     if (pg.length) L.push("", ["Data do pagamento", "Abatido de", "Observação", "Valor pago", "Saldo na data", "Abatido dos juros", "Abatido do principal", "Saldo depois"].map(t).join(";"),
       ...pg.map(g => [dataBR(g.data), t(g.tipo === "todos" ? "Todo o débito" : TIPOS[g.tipo]), t(g.obs), ...[g.valor, g.antes, g.nosJuros, g.noPrincipal, g.depois].map(x => n(x, 2))].join(";")));
     const a = el("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + L.join("\r\n")], { type: "text/csv" })); a.download = "memoria-de-calculo.csv";

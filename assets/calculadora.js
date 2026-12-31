@@ -32,6 +32,8 @@ function avosFerias(inicio, fimExcl) {
   const n = mesesCompletos(inicio, fimExcl);
   return n + ((fimExcl - somaMeses(inicio, n)) / DIA > 14 ? 1 : 0);
 }
+// Dias de férias conforme as faltas injustificadas no período (CLT, art. 130)
+const diasFerias = f => f > 32 ? 0 : f > 23 ? 12 : f > 14 ? 18 : f > 5 ? 24 : 30;
 // 13º: 1/12 por mês do calendário com 15 dias ou mais
 function avos13(inicio, fimExcl, a) {
   let n = 0;
@@ -116,19 +118,24 @@ function calcular(e) {
 
   // Férias
   if (e.vencidas) {
-    const v = rem * e.vencidas;
-    por(verbas, "Férias vencidas", v, `${e.vencidas} período(s) de ${R(rem)}`);
+    // Um item por período, do mais antigo para o mais novo
+    const ds = Array.from({ length: e.vencidas }, (_, i) => diasFerias((e.faltasVencidas || [])[i] || 0));
+    // Dias já tirados ou vendidos saem do período mais antigo
+    let tirados = e.diasTirados || 0; ds.forEach((d, i) => { const k = Math.min(d, tirados); ds[i] -= k; tirados -= k; });
+    const v = ds.reduce((s, d) => s + rem / 30 * d, 0);
+    por(verbas, "Férias vencidas", v, ds.every(d => d === 30) ? `${e.vencidas} período(s) de ${R(rem)}` : `${ds.join(" + ")} dias de férias: ${R(rem)} ÷ 30 × ${ds.reduce((s, d) => s + d, 0)}`);
     por(verbas, "Um terço das férias vencidas", v / 3, `${R(v)} ÷ 3`);
     // Período k completa no aniversário k e deve ser gozado até o aniversário k+1
-    let dobra = 0;
-    for (let k = anos - e.vencidas + 1; k <= anos; k++) if (x > somaMeses(adm, 12 * (k + 1))) dobra++;
-    if (dobra) por(verbas, "Dobra das férias fora do prazo", rem * dobra * 4 / 3, `${dobra} período(s) com prazo de concessão encerrado, com um terço`);
+    let dobra = 0, diasDobra = 0;
+    for (let k = anos - e.vencidas + 1; k <= anos; k++) if (x > somaMeses(adm, 12 * (k + 1))) { const d = ds[k - anos + e.vencidas - 1]; if (d) dobra++; diasDobra += d; }
+    if (dobra) por(verbas, "Dobra das férias fora do prazo", rem / 30 * diasDobra * 4 / 3, `${dobra} período(s) com prazo de concessão encerrado, com um terço`);
   }
   if (!justa) {
     const base = somaMeses(adm, 12 * anos), trab = avosFerias(base, x), extra = Math.max(0, avosFerias(base, projX) - trab);
-    const v1 = por(verbas, "Férias proporcionais", rem / 12 * trab, `${trab}/12 de ${R(rem)}`);
-    const v2 = por(verbas, "Férias sobre o aviso prévio", rem / 12 * extra, `${extra}/12 pela projeção do aviso`);
-    por(verbas, "Um terço das férias proporcionais", rem / 12 * (trab + extra) / 3, `${R(centavos(v1 + v2))} ÷ 3`);
+    const df = diasFerias(e.faltas || 0), fr = rem * df / 30;
+    const v1 = por(verbas, "Férias proporcionais", fr / 12 * trab, df < 30 ? `${trab}/12 de ${df} dias: ${R(rem)} ÷ 30 × ${df} ÷ 12 × ${trab}` : `${trab}/12 de ${R(rem)}`);
+    const v2 = por(verbas, "Férias sobre o aviso prévio", fr / 12 * extra, `${extra}/12 pela projeção do aviso`);
+    por(verbas, "Um terço das férias proporcionais", fr / 12 * (trab + extra) / 3, `${R(centavos(v1 + v2))} ÷ 3`);
   }
 
   // Contrato a prazo sem cláusula, encerrado antes pela empresa ou por falta grave dela (CLT, art. 479)
@@ -185,13 +192,14 @@ function calcular(e) {
   if (e.contrato === "experiencia" && (termo - adm) / DIA + 1 > 90) avisos.push("O contrato de experiência não pode passar de 90 dias, já contada a prorrogação. Acima disso, em regra, vale como contrato por prazo indeterminado, e a conta deve ser refeita.");
   if (e.contrato === "determinado" && termo + DIA > somaMeses(adm, 24)) avisos.push("O contrato por prazo determinado da CLT tem limite de dois anos. Acima disso, em regra, vale como contrato por prazo indeterminado, e a conta deve ser refeita.");
   if (desc > bruto) avisos.push("Os descontos passaram do valor das verbas. A lei limita a compensação na rescisão a um mês de remuneração.");
+  if ((!justa && e.faltas > 5) || (e.vencidas && (e.faltasVencidas || []).slice(0, e.vencidas).some(n => n > 5))) avisos.push("Mais de cinco faltas injustificadas no período reduziram os dias de férias (CLT, art. 130). Com mais de 32, o direito às férias daquele período se perde. Faltas justificadas não contam.");
   if (pct || e.tipo === "termo") avisos.push("Quem aderiu ao saque-aniversário do FGTS segue regra própria para sacar o saldo.");
 
   return { verbas, descontos, fgts, avisos, saque, bruto, desc, liquido: Math.max(0, centavos(bruto - desc)), multa,
     avisoTotal: comAviso ? avisoTotal : 0, indenizado, fimProjetado: projX - DIA, prazo: fim + 10 * DIA, anos };
 }
 
-if (typeof module !== "undefined") module.exports = { calcular, inss, irrf, lerData };
+if (typeof module !== "undefined") module.exports = { calcular, diasFerias, inss, irrf, lerData };
 
 if (typeof document !== "undefined") {
   const f = document.getElementById("calculadora"), saida = document.getElementById("resultado");
@@ -226,7 +234,7 @@ if (typeof document !== "undefined") {
   function rodar(focar) {
     const r = calcular({ contrato: v("contrato"), clausula: v("clausula"), tipo: v("tipo"), admissao: v("admissao"), saida: v("saida"), termo: v("termo"), salario: dinheiro(v("salario")), media: dinheiro(v("media")),
       aviso: v("aviso"), diasAviso: inteiro("diasAviso"), avisoPedido: v("avisoPedido"), diasFaltantes: inteiro("diasFaltantes"),
-      vencidas: inteiro("vencidas"), decimo: v("decimo"), primeira: dinheiro(v("primeira")), dependentes: inteiro("dependentes"), fgts: dinheiro(v("fgts")) });
+      vencidas: inteiro("vencidas"), faltas: inteiro("faltas") || 0, diasTirados: inteiro("diasTirados") || 0, faltasVencidas: [1, 2, 3, 4, 5].map(i => inteiro("faltas" + i) || 0), decimo: v("decimo"), primeira: dinheiro(v("primeira")), dependentes: inteiro("dependentes"), fgts: dinheiro(v("fgts")) });
     f.querySelectorAll(".erro").forEach(n => n.remove());
     f.querySelectorAll("[aria-invalid]").forEach(n => { n.removeAttribute("aria-invalid"); n.removeAttribute("aria-errormessage"); });
     saida.replaceChildren();

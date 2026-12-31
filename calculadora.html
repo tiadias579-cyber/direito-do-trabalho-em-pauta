@@ -53,6 +53,13 @@ permalink: /calculadora-de-rescisao/
 </fieldset>
 <fieldset><legend>Férias e 13º</legend>
 <label>Períodos completos de férias ainda não tirados <input type="number" name="vencidas" min="0" max="5" value="0"><small>Cada período se completa a cada 12 meses de contrato.</small></label>
+<label data-se="vencidas=1,2,3,4,5">Dias desses períodos já tirados ou vendidos <input type="number" name="diasTirados" min="0" max="150" value="0"><small>Se as férias foram tiradas só em parte. São descontados do período mais antigo.</small></label>
+<label data-se="vencidas=1,2,3,4,5">Faltas injustificadas no 1º desses períodos <input type="number" name="faltas1" min="0" max="365" value="0"><small>Comece pelo período mais antigo.</small></label>
+<label data-se="vencidas=2,3,4,5">Faltas injustificadas no 2º desses períodos <input type="number" name="faltas2" min="0" max="365" value="0"></label>
+<label data-se="vencidas=3,4,5">Faltas injustificadas no 3º desses períodos <input type="number" name="faltas3" min="0" max="365" value="0"></label>
+<label data-se="vencidas=4,5">Faltas injustificadas no 4º desses períodos <input type="number" name="faltas4" min="0" max="365" value="0"></label>
+<label data-se="vencidas=5">Faltas injustificadas no 5º desses períodos <input type="number" name="faltas5" min="0" max="365" value="0"></label>
+<label data-se="tipo=semjusta,pedido,acordo,indireta,termo,antecipada">Faltas injustificadas no período atual de férias <input type="number" name="faltas" min="0" max="365" value="0"><small>Só as que a empresa não abonou, desde o último aniversário do contrato. Até cinco não mudam a conta.</small></label>
 <label data-se="tipo=semjusta,pedido,acordo,indireta,termo,antecipada">13º do ano da saída
 <select name="decimo"><option value="nada">Ainda não recebi</option><option value="primeira">Recebi só a primeira parcela</option><option value="integral">Já recebi as duas parcelas</option></select></label>
 <label data-se="tipo=semjusta,pedido,acordo,indireta,termo,antecipada;decimo=primeira">Valor da primeira parcela (R$) <input name="primeira" inputmode="decimal" data-dinheiro></label>
@@ -73,7 +80,7 @@ permalink: /calculadora-de-rescisao/
 <li><strong>O contrato:</strong> escolha o tipo de contrato e a forma de saída. No contrato a prazo encerrado antes da data, informe se há a cláusula assecuratória, que costuma citar o art. 481 da CLT.</li>
 <li><strong>As datas:</strong> se o aviso foi trabalhado, o último dia de trabalho é o último dia do aviso. Se foi indenizado, é o dia em que o trabalho parou.</li>
 <li><strong>A remuneração:</strong> informe o salário bruto com os adicionais fixos. Em separado, coloque a média mensal de horas extras, comissões e outras parcelas habituais.</li>
-<li><strong>Férias e 13º:</strong> informe só os períodos completos de férias que não foram tirados. Os meses do período atual são contados pela página.</li>
+<li><strong>Férias e 13º:</strong> informe só os períodos completos de férias que não foram tirados. Os meses do período atual são contados pela página. Se houve mais de cinco faltas injustificadas em um período, informe a quantidade, porque elas reduzem os dias de férias. Se parte de um período vencido já foi tirada ou vendida, informe esses dias.</li>
 <li><strong>Descontos e FGTS:</strong> use o saldo para fins rescisórios do extrato do FGTS. Em branco, a página faz uma estimativa.</li>
 </ol>
 <h2>Como cada valor é calculado</h2>
@@ -81,14 +88,22 @@ permalink: /calculadora-de-rescisao/
 <tr><td>Saldo de salário</td><td>Salário ÷ 30 × dias trabalhados no mês da saída</td></tr>
 <tr><td>Aviso prévio indenizado</td><td>Remuneração ÷ 30 × dias de aviso. No acordo, metade</td></tr>
 <tr><td>13º proporcional</td><td>Remuneração ÷ 12 × meses do ano com 15 dias ou mais de trabalho</td></tr>
-<tr><td>Férias proporcionais</td><td>Remuneração ÷ 12 × meses do período atual, mais um terço</td></tr>
-<tr><td>Férias vencidas</td><td>Uma remuneração por período, mais um terço. Fora do prazo, em dobro</td></tr>
+<tr><td>Férias proporcionais</td><td>Remuneração ÷ 30 × dias de férias ÷ 12 × meses do período atual, mais um terço</td></tr>
+<tr><td>Férias vencidas</td><td>Remuneração ÷ 30 × dias de férias de cada período, mais um terço. Fora do prazo, em dobro</td></tr>
 <tr><td>Fim antecipado do contrato a prazo</td><td>Remuneração ÷ 30 × dias que faltavam ÷ 2, quando não há a cláusula assecuratória</td></tr>
 <tr><td>Multa do FGTS</td><td>40% do saldo na dispensa sem justa causa e na rescisão indireta, ou 20% no acordo</td></tr>
 <tr><td>Valor líquido</td><td>Soma das verbas, menos INSS, imposto de renda e outros descontos</td></tr>
 </tbody></table>
 <p><strong>Exemplo:</strong> com remuneração de R$ 3.000,00, dez dias de saldo de salário valem R$ 1.000,00. Seis meses de 13º valem R$ 1.500,00. Seis meses de férias valem R$ 1.500,00, mais R$ 500,00 do terço.</p>
 <p>A remuneração é a soma do salário com a média das parcelas variáveis.</p>
+<h2>Dias de férias conforme as faltas</h2>
+<table><thead><tr><th>Faltas injustificadas em 12 meses</th><th>Dias de férias</th></tr></thead><tbody>
+<tr><td>Até 5</td><td>30</td></tr>
+<tr><td>De 6 a 14</td><td>24</td></tr>
+<tr><td>De 15 a 23</td><td>18</td></tr>
+<tr><td>De 24 a 32</td><td>12</td></tr>
+<tr><td>Mais de 32</td><td>Nenhum</td></tr>
+</tbody></table>
 <h2>O que a conta considera</h2>
 <ul>
 <li>Aviso prévio de 30 dias, com mais 3 dias por ano completo, até 90 dias. No pedido de demissão, o desconto se limita a 30 dias.</li>
@@ -100,7 +115,8 @@ permalink: /calculadora-de-rescisao/
 <h2>O que fica de fora</h2>
 <ul>
 <li>Horas extras, adicionais ou diferenças que não foram pagos durante o contrato. Para as horas extras, há uma <a href="{{ '/calculadora-de-horas-extras/' | relative_url }}">calculadora própria</a>.</li>
-<li>Estabilidade, faltas injustificadas que reduzem as férias, empréstimo consignado, pensão, plano de saúde e outros descontos.</li>
+<li>Afastamentos que fazem perder as férias, como mais de seis meses de auxílio pelo INSS no mesmo período (CLT, art. 133), e férias coletivas no primeiro ano.</li>
+<li>Estabilidade, faltas descontadas do salário do último mês, empréstimo consignado, pensão, plano de saúde e outros descontos.</li>
 <li>Regras próprias de convenção ou acordo coletivo, que podem prever valores maiores.</li>
 <li>Emprego doméstico, aprendizagem, trabalho intermitente, serviço público, falecimento e culpa recíproca.</li>
 </ul>

@@ -93,6 +93,18 @@ const FERIADOS = (() => {
     if (facultativos) [["P-48", "Segunda-feira de Carnaval"], ["P-47", "Terça-feira de Carnaval"], ["P+60", "Corpus Christi"]].forEach(f => por(quando(a, f[0]), f[1], "facultativo"));
     return r;
   }
-  return { ESTADOS, cidades, doAno, pascoa };
+  // Só as datas de um ano, para as calculadoras de jornada. Sem estado, valem as nacionais
+  const prontos = {};
+  const datas = (a, uf, cidade) => prontos[[a, uf || "", cidade || ""]] ||= new Set(doAno(a, uf, cidade).keys());
+  // Liga duas listas da página: o estado enche a lista de cidades. As duas são opcionais
+  function ligar(uf, cidade) {
+    const encher = () => {
+      const l = cidades(uf.value); cidade.parentNode.hidden = !l.length || uf.value === "DF";
+      cidade.replaceChildren(new Option("Outra cidade ou não sei", ""), ...l.map(n => new Option(n, n)));
+    };
+    uf.replaceChildren(new Option("Só os feriados nacionais", ""), ...Object.entries(ESTADOS).map(([k, n]) => new Option(n, k)));
+    uf.addEventListener("change", encher); encher();
+  }
+  return { ESTADOS, cidades, doAno, datas, ligar, pascoa };
 })();
 if (typeof module !== "undefined") module.exports = FERIADOS;

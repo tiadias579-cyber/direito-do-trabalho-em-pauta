@@ -12,14 +12,23 @@ permalink: /liquidacao-da-peticao-inicial/
 </div>
 <form id="calculadora" class="formulario" novalidate autocomplete="off">
 <fieldset><legend>O contrato</legend>
-<label>Salário mensal bruto (R$) <input name="salario" inputmode="decimal" data-dinheiro></label>
+<label>Último salário mensal bruto (R$) <input name="salario" inputmode="decimal" data-dinheiro></label>
 <label>Outras parcelas salariais fixas (R$) <input name="parcelas" inputmode="decimal" data-dinheiro><small>Adicionais e gratificações já pagos todo mês. Se não houver, deixe em branco.</small></label>
 <label>Admissão <input name="admissao" inputmode="numeric" placeholder="10/05/2020" data-data></label>
 <label>Como o contrato terminou <select name="tipo"><option value="semjusta">Dispensa sem justa causa, ou reversão da justa causa</option><option value="indireta">Rescisão indireta</option><option value="acordo">Acordo entre as partes</option><option value="pedido">Pedido de demissão</option><option value="justacausa">Justa causa, sem pedido de reversão</option><option value="termo">Fim do contrato a prazo</option><option value="andamento">O contrato continua</option></select></label>
 <label id="campo-saida">Último dia de trabalho <input name="saida" inputmode="numeric" placeholder="15/10/2026" data-data></label>
 <label>Data do ajuizamento <input name="ajuizamento" inputmode="numeric" data-data><small>Define a prescrição dos últimos cinco anos.</small></label>
 <label>Horas por semana do contrato <input name="semanais" inputmode="decimal" value="44"><small>A conta aplica o limite legal de cada época.</small></label>
+<label>Estado onde trabalhava <select name="uf"></select><small>Opcional. Inclui os feriados do lugar nas horas e no repouso semanal.</small></label>
+<label hidden>Cidade <select name="cidade"></select><small>Se ela não estiver na lista, entram só os feriados do estado.</small></label>
 <label>Salário mínimo (R$) <input name="minimo" inputmode="decimal" data-dinheiro><small>Usado na insalubridade e no tipo de rito.</small></label>
+</fieldset>
+<fieldset><legend>Salários anteriores</legend>
+<div class="largo">
+<p class="dica">Se o salário mudou nos últimos cinco anos, acrescente cada valor antigo e o último dia em que valeu. As parcelas mensais usam o salário de cada época.</p>
+<div id="salarios"></div>
+<div class="acoes"><button type="button" id="mais-salario" class="botao botao-claro">Acrescentar salário anterior</button></div>
+</div>
 </fieldset>
 <fieldset><legend>Os pedidos</legend>
 <p class="dica largo">Abra cada grupo e marque os pedidos. Os campos aparecem conforme a escolha.</p>
@@ -36,6 +45,7 @@ permalink: /liquidacao-da-peticao-inicial/
 <label id="campo-feriados">Trabalhava nos feriados? <select name="feriados"><option value="nao">Não</option><option value="sim">Sim, sem folga em troca</option></select></label>
 <label>Limite de horas por dia <select name="regraDia"><option value="">Automático: 8h, ou 12h na 12x36</option><option value="8h24">8h24 desde 16/12/2026, e 8h antes</option><option value="8h48">8h48 até 15/12/2026, e 8h24 depois</option><option value="outro">Outro limite</option></select></label>
 <label id="campo-limite" hidden>Outro limite por dia <input name="limiteDia" inputmode="numeric" maxlength="8" placeholder="08:48" data-hora="lim"></label>
+<label id="campo-compensa">Hora acima do limite do dia, mas dentro do limite da semana <select name="compensa"><option value="cheia">Hora com o adicional</option><option value="adicional">Só o adicional, se havia compensação</option></select><small>Com compensação irregular ou só combinada de boca, o TST manda pagar apenas o adicional nessas horas (Tema 19).</small></label>
 </div>
 <div class="campos-jornada tres" id="horario-habitual">
 <label>Entrada <input name="jh_en" inputmode="numeric" maxlength="8" placeholder="08:00" data-hora="en"></label>
@@ -62,26 +72,30 @@ permalink: /liquidacao-da-peticao-inicial/
 <div class="texto">
 <h2 id="legenda">Como preencher</h2>
 <ol>
-<li><strong>O contrato:</strong> informe o salário bruto, as datas e a forma de saída. A data do ajuizamento define os cinco anos que podem ser cobrados.</li>
+<li><strong>O contrato:</strong> informe o último salário bruto, as datas e a forma de saída. A data do ajuizamento define os cinco anos que podem ser cobrados.</li>
+<li><strong>Estado e cidade:</strong> servem para incluir os feriados locais. Sem eles, a conta usa só os nacionais.</li>
+<li><strong>Salários anteriores:</strong> acrescente uma linha para cada salário antigo, com o último dia em que ele valeu. Se o salário foi sempre o mesmo, não preencha.</li>
 <li><strong>Os pedidos:</strong> abra cada grupo e marque só o que se aplica. Os campos aparecem conforme a escolha.</li>
 <li><strong>A jornada:</strong> escolha a escala e informe entrada, saída e intervalo em minutos. O horário se repete nos dias da escala, e cada dia pode ser ajustado na tabela. Depois, marque os pedidos de jornada.</li>
 <li><strong>Jornada que mudou:</strong> clique em “Acrescentar outro horário” e informe a data em que ele começou. Cada horário vale até o começo do seguinte. A página copia o anterior, e basta ajustar o que mudou.</li>
 <li><strong>Meses:</strong> em branco, a conta usa todo o período dos últimos cinco anos. Para descontar férias e afastamentos, ou se o fato durou menos, informe o número de meses, que contam do fim do contrato para trás.</li>
+<li><strong>Valor já recebido:</strong> se a empresa pagou uma parte do pedido, informe a soma. Ela é descontada antes dos reflexos.</li>
 <li><strong>Resultado:</strong> a página mostra o valor de cada pedido, os reflexos e a soma. O botão copia a lista para a petição.</li>
 </ol>
 <h2>Como as horas são contadas</h2>
 <ul>
 <li>É extra o que passa do limite do dia ou, sem repetir, do limite da semana. A conta presume o limite de 8 horas por dia, antes e depois de 16/12/2026. Dá para escolher 8h24, 8h48 ou outro limite, se havia compensação válida. Se você já trabalhava 8 horas por dia em cinco dias, mantenha o limite de 8 horas. Variações de até dez minutos por dia não contam.</li>
+<li>Se havia compensação de jornada, mesmo irregular ou tácita, as horas que passam do limite do dia sem passar do limite da semana geram só o adicional (CLT, art. 59-B, e Tema 19 do TST). Para isso, mude a opção. O padrão paga a hora com o adicional.</li>
 <li>Das 22h às 5h, cada 52 minutos e 30 segundos valem uma hora noturna.</li>
 <li>O intervalo para refeição é de uma hora quando o trabalho passa de seis horas, e de 15 minutos quando fica acima de quatro e até seis horas. A conta cobra só o tempo que faltou. O intervalo é colocado no meio da jornada.</li>
 <li>Entre um dia e outro, são contadas as horas que faltaram para completar 11 de descanso.</li>
 <li>O feriado trabalhado sem folga em troca e o dia que deveria ser de repouso são pagos em dobro e ficam separados das horas extras.</li>
 <li>Com mais de um horário, cada época é contada com o seu, dentro dos últimos cinco anos.</li>
-<li>O total por mês é uma média de todo o período, já considerados os feriados nacionais.</li>
+<li>O total por mês é uma média de todo o período, já considerados os feriados nacionais e, se o estado for informado, os locais.</li>
 </ul>
 <h2>Como cada valor é calculado</h2>
 <table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
-<tr><td>Valor da hora</td><td>Salário e parcelas fixas ÷ divisor</td></tr>
+<tr><td>Valor da hora</td><td>Salário e parcelas fixas da época ÷ divisor</td></tr>
 <tr><td>Horas extras</td><td>Horas × valor da hora × 1,5</td></tr>
 <tr><td>Horas extras noturnas</td><td>Horas noturnas × valor da hora × 1,2 × 1,5</td></tr>
 <tr><td>Adicional noturno</td><td>Horas noturnas × valor da hora × 20%</td></tr>
@@ -90,14 +104,15 @@ permalink: /liquidacao-da-peticao-inicial/
 <tr><td>Multa do art. 477, por atraso no pagamento</td><td>Salário e parcelas fixas + média mensal das parcelas variáveis</td></tr>
 <tr><td>Reflexo no 13º</td><td>Total das parcelas do período ÷ 12</td></tr>
 <tr><td>Reflexo nas férias</td><td>Total das parcelas do período ÷ 12, mais um terço</td></tr>
-<tr><td>Reflexo no aviso prévio</td><td>Média mensal ÷ 30 × dias de aviso</td></tr>
+<tr><td>Reflexo no aviso prévio</td><td>Média mensal dos últimos 12 meses do contrato, pelo último salário, ÷ 30 × dias de aviso</td></tr>
+<tr><td>Pedido com valor já recebido</td><td>Total do pedido − valor recebido. Os reflexos incidem sobre a diferença</td></tr>
 <tr><td>FGTS e multa</td><td>8% sobre as parcelas que têm FGTS, e 40% desse valor, ou 20% no acordo</td></tr>
 </tbody></table>
 <p><strong>Exemplo:</strong> com salário de R$ 2.200,00 e divisor 220, a hora vale R$ 10,00. Vinte horas extras por mês, com 50%, somam R$ 300,00 por mês. Em 12 meses, são R$ 3.600,00, antes dos reflexos.</p>
 <p>Os percentuais de 50% e de 20% são os mínimos da lei e podem ser trocados nos campos, se a norma coletiva previr mais.</p>
 <h2>O que a conta considera</h2>
 <ul>
-<li>O salário informado vale para todo o período. Se ele mudou muito, use a média.</li>
+<li>As parcelas mensais usam o salário de cada época. Verbas do fim do contrato, férias, 13º de anos anteriores e salários atrasados usam o último salário.</li>
 <li>A multa do art. 477, § 8º, da CLT inclui a média de horas extras e comissões, nos termos do Tema 142 do TST. A tese abrange todas as parcelas de natureza salarial. A média é informada no próprio pedido.</li>
 <li>O divisor é 220 até 15/12/2026, 210 depois e 200 a partir de 16/12/2027, ou menor, conforme a jornada do contrato.</li>
 <li>Se houver pedido de insalubridade ou periculosidade, o adicional entra na base da hora.</li>
@@ -111,14 +126,13 @@ permalink: /liquidacao-da-peticao-inicial/
 <ul>
 <li>Juros e correção. Para isso, use a <a href="{{ '/calculadora-de-atualizacao/' | relative_url }}">atualização de cálculos</a>.</li>
 <li>INSS e imposto de renda. Os valores são brutos.</li>
-<li>Valores já pagos pela empresa, como parte do 13º, que precisam ser descontados.</li>
 <li>Bancários, domésticos, rurais, aprendizes e outras categorias com regras próprias.</li>
 </ul>
 <p>Marcar um pedido aqui não significa que ele seja devido. Isso depende dos fatos, das provas e da análise de cada caso.</p>
 </div>
 {% include textos-da-calculadora.html chave="peticao-inicial" %}
 <section class="fontes"><h2>Fontes</h2><ul>
-<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 66, 71, 73, 137, 193, 223-G, 244, 461, 467, 477, 479, 484-A, 791-A, 840 e 852-B</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 66, 71, 73, 137, 193, 223-G, 244, 461, 467, 477, 479, 484-A, 487, 791-A, 840 e 852-B</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7904198695">TST, RR 1000060-94.2025.5.02.0002, valores da petição no rito ordinário e Tema 35</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7930090231">TST, RR 10392-64.2025.5.03.0179, valores da petição no rito sumaríssimo</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7579503196">TST, Ag-RR 21171-07.2019.5.04.0003, intervalos e Tema 23</a></li>
@@ -130,8 +144,13 @@ permalink: /liquidacao-da-peticao-inicial/
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7920175668">TST, RRAg 10456-70.2022.5.15.0074, dispensa discriminatória, Lei 9.029/1995</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-15/7034318655">TRT da 15ª Região, RORSum 11162-27.2022.5.15.0115, que transcreve a ADI 6.050 do STF, dano moral</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7219870847">TST, Emb-Ag-RR 2371-05.2012.5.03.0002, que transcreve o Tema 9, repouso semanal</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/6983199541">TST, AIRR 10251-63.2024.5.15.0044, que transcreve o Tema 19, compensação de jornada</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-347-do-tst/1431370246">TST, Súmula 347, média das horas extras</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/4723164358">TST, RR 11171-38.2022.5.15.0131, que reafirma a OJ 415, desconto do que já foi pago</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-11/7966696118">TRT da 11ª Região, reflexo no aviso prévio pela média dos últimos 12 meses</a></li>
 <li><a href="https://legis.senado.leg.br/norma/44184944/publicacao/44189027">Emenda Constitucional nº 141/2026, jornada de trabalho</a></li>
 <li><a href="https://www.cnnbrasil.com.br/economia/governo-publica-decreto-e-novo-salario-minimo-passara-a-valer-a-partir-de-1o-de-janeiro-de-2027/">Salário mínimo de 2027, notícia da CNN Brasil sobre o decreto</a></li>
-</ul><p>Conferidas em 30/12/2026.</p></section>
+</ul><p>Conferidas em 31/12/2026.</p></section>
 </div>
+<script src="{{ '/assets/feriados.js' | relative_url }}"></script>
 <script src="{{ '/assets/peticao-inicial.js' | relative_url }}"></script>
