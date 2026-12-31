@@ -46,7 +46,9 @@ function fatorDsr(s) {
    Mesmos critérios da calculadora de horas extras: é extra o que passa do limite do dia ou, sem repetir, da semana. */
 const CICLOS = { "12x36": [1, 2], "5x1": [5, 6], "4x2": [4, 6], "6x2": [6, 8] };
 const regraEm = t => REGRAS.reduce((a, r) => r.inicio <= t ? r : a, REGRAS[0]), peso = n => n ? 8 / 7 : 1;
-const limiteDiario = (escala, semanal, limite) => escala === "12x36" ? 720 : escala === "5x2" ? (limite === 44 ? Math.min(480, semanal * 12) : semanal * 12) : semanal === limite ? 480 : Math.min(480, semanal * 10);
+// Mesma regra da calculadora de horas extras: 8h, ou 12h na 12x36, salvo a opção "8h24", "8h48" ou um limite em minutos
+const limiteDiario = (escala, semanal, limite, opcao) => typeof opcao === "number" && opcao ? opcao : escala === "12x36" ? 720 : limite === 44 && opcao === "8h48" ? 528
+  : limite === 42 && (opcao === "8h24" || opcao === "8h48") ? 504 : semanal === limite ? 480 : Math.min(480, semanal * (escala === "5x2" ? 12 : 10));
 function minutosDe(d, doze) {
   const fim = d.sa <= d.en ? d.sa + 1440 : d.sa, corta = d.en + Math.floor((fim - d.en - d.int) / 2), l = [];
   // Jornada que cobre toda a noite e continua depois das 5h: Súmula 60, II, do TST, fora da 12x36
@@ -72,7 +74,7 @@ function apurarJornada(j, s, semanais) {
       q.intra += Math.max(0, (l.length > 360 ? 60 : l.length > 240 ? 15 : 0) - d.int); l.forEach(x => { if (x) q.noite++; });
     }
     if (feriado || emDobro[limite].includes(dow)) { if (vale) q.dobra += l.length; continue; }
-    const teto = j.limiteDia || limiteDiario(j.escala, semanal, limite), tolera = total - teto <= 10.01; // CLT, art. 58, § 1º
+    const teto = limiteDiario(j.escala, semanal, limite, j.limiteDia), tolera = total - teto <= 10.01; // CLT, art. 58, § 1º
     let doDia = 0;
     for (const x of l) {
       if (doDia + peso(x) > teto + .01 && tolera) break;
@@ -280,7 +282,9 @@ function liquidar(e) {
     avisos.push((js.length > 1 ? `A conta usou ${js.length} horários: ${js.map(j => `de ${dataBR(j.de)} a ${dataBR(j.x - DIA)}`).join("; ")}.` : "As horas partem do mesmo horário em todo o período.") + " Férias, faltas e afastamentos não foram descontados. Para descontar, informe menos meses no pedido, que contam do fim do contrato para trás.");
     const fora = Object.entries(PELOS_HORARIOS).filter(([k, x]) => !e.pedidos[k] && soma(x.qtd) >= .1).map(([, x]) => `${x.nome} (${num(soma(x.qtd))} h por mês)`);
     if (fora.length) avisos.push(`Os horários também indicam ${fora.length > 1 ? fora.slice(0, -1).join(", ") + " e " + fora[fora.length - 1] : fora[0]}, sem pedido marcado.`);
-    if (tem(j => j.escala === "5x2" && !j.limiteDia && j.de < utc(2026, 12, 16)) && e.semanais > 40 && c.comExtras) avisos.push("Na escala 5x2, a conta presume o limite de oito horas por dia até 15/12/2026. Se havia acordo válido para compensar o sábado, informe 8h48, ou o limite combinado, no limite por dia.");
+    const sem = j => j.escala === "5x2" && !j.limiteDia && e.semanais > 40 && c.comExtras;
+    if (tem(j => sem(j) && j.de < utc(2026, 12, 16))) avisos.push("Até 15/12/2026, a conta presume o limite de oito horas por dia. Se havia acordo válido para compensar o sábado, escolha 8h48 ou informe o limite combinado.");
+    if (tem(j => sem(j) && nova(j))) avisos.push("Depois de 16/12/2026, a conta também presume o limite de oito horas por dia. Até 15/12/2027, o STF admite 8h24 em cinco dias, sem adicional pelos 24 minutos, quando não há acordo ou convenção coletiva. Nesse caso, escolha 8h24.");
     if (tem(j => nova(j) && ["5x1", "6x2"].includes(j.escala))) avisos.push("Desde 16/12/2026 são dois repousos por semana. Na escala informada, algumas semanas têm menos que isso, e a dobra desses dias não está na conta.");
     if (tem(j => nova(j) && !CICLOS[j.escala] && j.dias.filter(Boolean).length > 5)) avisos.push("Desde 16/12/2026 são dois repousos por semana. Sem compensação válida, o trabalho no segundo dia de repouso é pago em dobro, e a conta o separa das horas extras.");
     if (tem(j => j.escala === "12x36")) avisos.push("Na 12x36, é extra só o que passa de 12 horas no plantão. Os feriados se consideram compensados (CLT, art. 59-A).");
@@ -349,7 +353,7 @@ if (typeof document !== "undefined") {
   const emCiclo = () => !!CICLOS[v("escala")], porHorarios = () => v("modoJornada") === "horarios";
   const preencher = () => { const usa = DA_ESCALA[v("escala")]; if (!usa) return; [0, 1, 2, 3, 4, 5, 6].forEach(k => ["en", "sa", "in"].forEach(c => { f.elements[`j${k}_${c}`].value = usa.includes(k) ? v(`jh_${c}`) : ""; })); };
   // Épocas: a tela mostra um horário por vez; os outros ficam guardados em epocas
-  const CAMPOS_J = ["deEpoca", "escala", "feriados", "limiteDia", ...["h", 0, 1, 2, 3, 4, 5, 6].flatMap(k => ["en", "sa", "in"].map(c => `j${k}_${c}`))];
+  const CAMPOS_J = ["deEpoca", "escala", "feriados", "regraDia", "limiteDia", ...["h", 0, 1, 2, 3, 4, 5, 6].flatMap(k => ["en", "sa", "in"].map(c => `j${k}_${c}`))];
   const epocas = [{}]; let atual = 0;
   const guardar = () => { CAMPOS_J.forEach(n => { epocas[atual][n] = v(n); }); };
   const abrir = i => { atual = i; CAMPOS_J.forEach(n => { f.elements[n].value = epocas[i][n]; }); };
@@ -374,8 +378,8 @@ if (typeof document !== "undefined") {
     const onde = atual; abrir(volta); return erros ? { erros, onde } : { epocas: l };
   }
   function lerHorario() {
-    const j = { escala: v("escala"), feriados: v("feriados") === "sim", dias: [], dia: null }, lim = lerHora(v("limiteDia")), erros = [];
-    if (Number.isNaN(lim)) erros.push(["limiteDia", "Use o formato 08:00."]); j.limiteDia = lim || 0;
+    const j = { escala: v("escala"), feriados: v("feriados") === "sim", dias: [], dia: null }, outro = v("regraDia") === "outro", lim = outro ? lerHora(v("limiteDia")) : 0, erros = [];
+    if (Number.isNaN(lim)) erros.push(["limiteDia", "Use o formato 08:00."]); j.limiteDia = outro ? lim || 0 : v("regraDia");
     if (emCiclo()) { const d = lerDia("h"); if (!d) erros.push(["jh_en", "Informe a entrada e a saída."]); else if (d.erro) erros.push(d.erro); else j.dia = d; }
     else { j.dias = [0, 1, 2, 3, 4, 5, 6].map(lerDia); j.dias.forEach(d => { if (d && d.erro) erros.push(d.erro); }); if (!j.dias.some(Boolean)) erros.push([DA_ESCALA[v("escala")] ? "jh_en" : "j1_en", "Informe os horários."]); }
     return erros.length ? { erros } : j;
@@ -401,7 +405,7 @@ if (typeof document !== "undefined") {
   }
   const mostrar = () => {
     const hor = porHorarios(); $("horarios").hidden = !hor; lista.querySelectorAll("[data-manual]").forEach(l => { l.hidden = hor; });
-    $("horario-habitual").hidden = v("escala") === "outra"; $("tabela-semana").hidden = emCiclo(); $("campo-feriados").hidden = v("escala") === "12x36";
+    $("horario-habitual").hidden = v("escala") === "outra"; $("tabela-semana").hidden = emCiclo(); $("campo-feriados").hidden = v("escala") === "12x36"; $("campo-limite").hidden = v("regraDia") !== "outro";
     PEDIDOS.forEach(g => g.itens.forEach(p => { if (p.campos) $("c_" + p.id).hidden = !f.elements["p_" + p.id].checked; }));
     lista.querySelectorAll("details").forEach(conta); $("campo-saida").hidden = v("tipo") === "andamento";
   };
