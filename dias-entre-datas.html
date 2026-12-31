@@ -1,0 +1,80 @@
+---
+layout: default
+title: Calculadora de dias entre duas datas
+description: "Conte os dias corridos, os dias úteis, os sábados, os domingos e os feriados entre duas datas, conforme o estado e a cidade."
+permalink: /calculadora-de-dias/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Calculadora de dias entre duas datas</h1>
+<div class="texto">
+<p>Veja quantos dias há de uma data até a outra, separados em dias úteis, sábados, domingos e feriados. O estado e a cidade definem os feriados que entram na conta.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
+</div>
+<form id="calculadora" class="formulario" novalidate autocomplete="off">
+<fieldset><legend>O período</legend>
+<label>Data inicial <input type="date" name="inicio"></label>
+<label>Data final <input type="date" name="fim"></label>
+<label class="largo">Contar também a data inicial? <select name="contar"><option value="sim">Sim, contar as duas datas</option><option value="nao">Não, começar no dia seguinte</option></select></label>
+</fieldset>
+<fieldset><legend>O lugar</legend>
+<label>Estado <select name="uf"><option value="">Escolha o estado</option></select></label>
+<label>Cidade <select name="cidade"></select></label>
+<p class="dica largo" id="aviso-cidade" hidden>Esta página não tem os feriados municipais dessa cidade. Consulte a prefeitura e acrescente as datas em “Ajustar os feriados”.</p>
+</fieldset>
+<fieldset><legend>Os critérios</legend>
+<label>O sábado conta como dia útil? <select name="sabado"><option value="nao">Não</option><option value="util">Sim</option></select></label>
+<label>Carnaval e Corpus Christi, sem lei local <select name="facultativos"><option value="nao">Contar como dias úteis</option><option value="sim">Contar como feriados</option></select></label>
+<details class="largo ajuste"><summary>Ajustar os feriados</summary>
+<label>Datas para acrescentar <input name="acrescentar" placeholder="Ex.: 13/06, 24/12/2026"><small>Feriado municipal que falta, ponte ou folga. Use dd/mm para todos os anos ou dd/mm/aaaa para um ano só.</small></label>
+<label>Datas para retirar <input name="retirar" placeholder="Ex.: 20/01"><small>Feriado que não vale para o caso ou que foi transferido.</small></label>
+</details>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Calcular</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+{% include aviso-calculadora.html %}
+<noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>O período:</strong> informe as duas datas. Para medir um contrato, um afastamento ou férias, conte também a data inicial. Para um prazo que começa no dia seguinte, escolha a outra opção.</li>
+<li><strong>O lugar:</strong> escolha o estado e a cidade. Se a cidade não estiver na lista, escolha “Outra cidade” e acrescente os feriados municipais.</li>
+<li><strong>Os critérios:</strong> diga se o sábado conta como dia útil e o que fazer com Carnaval e Corpus Christi onde eles não são feriado por lei.</li>
+<li><strong>Os ajustes:</strong> acrescente ou retire datas, se o calendário do caso for diferente.</li>
+</ol>
+<h2>Como cada número é calculado</h2>
+<table><thead><tr><th>Número</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Dias corridos</td><td>Todos os dias do período, com a data final e, se escolhido, a data inicial</td></tr>
+<tr><td>Dias úteis</td><td>Segunda a sexta, menos os feriados. Com o sábado útil, segunda a sábado</td></tr>
+<tr><td>Sábados e domingos</td><td>Todos os do período, inclusive os que também são feriado</td></tr>
+<tr><td>Feriados</td><td>Os que caem em dia que seria útil, para nenhum dia ser contado duas vezes</td></tr>
+<tr><td>Total</td><td>Dias úteis + sábados + domingos + feriados = dias corridos</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> de 01/01/2027 a 31/01/2027, na cidade de São Paulo, são 31 dias corridos: 19 dias úteis, 5 sábados, 5 domingos e 2 feriados em dia de semana, nos dias 1º e 25.</p>
+<h2>De onde vêm os feriados</h2>
+<ul>
+<li><strong>Nacionais:</strong> os previstos em lei, com a Sexta-feira Santa. O dia 20 de novembro é feriado nacional desde 2024.</li>
+<li><strong>Estaduais:</strong> os de cada estado e do Distrito Federal, com o ano em que alguns começaram ou terminaram.</li>
+<li><strong>Municipais:</strong> as capitais, as cidades de São Paulo que são sede de comarca e parte das cidades do Acre e de Rondônia.</li>
+</ul>
+<p>Não encontramos uma lista oficial única com os feriados de todos os municípios do país. Os municipais vêm das relações consultadas para 2026 e 2027 e são repetidos nos outros anos. Para datas antigas ou futuras, confira com a prefeitura.</p>
+<h2>O que a calculadora não faz</h2>
+<ul>
+<li>Não conta prazo de processo. Recesso, suspensões e dias sem expediente dependem do calendário de cada tribunal.</li>
+<li>Não considera pontos facultativos de órgãos públicos, além de Carnaval e Corpus Christi, se você escolher.</li>
+<li>Não considera feriado de categoria, folga por norma coletiva ou troca de feriado combinada com a empresa.</li>
+<li>Não alcança datas anteriores a 2003.</li>
+</ul>
+<p>Para somar as horas trabalhadas nesses dias, use a <a href="{{ '/calculadora-de-horas-extras/' | relative_url }}">calculadora de horas extras</a>.</p>
+</div>
+{% include textos-da-calculadora.html chave="dias" %}
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l0662.htm">Lei nº 662/1949, feriados nacionais</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l9093.htm">Lei nº 9.093/1995, feriados civis e religiosos</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm">Lei nº 14.759/2023, Dia da Consciência Negra</a></li>
+<li><a href="https://portaldori.com.br/2026/11/18/105874/">Relação dos feriados municipais de 2027 nas comarcas de São Paulo (TJSP)</a></li>
+<li><a href="https://trt14.jus.br/portal/sites/default/files/feriados-2026-04/Feriados%202026.pdf">Feriados de 2026 no Acre e em Rondônia (TRT da 14ª Região)</a></li>
+</ul><p>Conferidas em 31/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/feriados.js' | relative_url }}"></script>
+<script src="{{ '/assets/dias.js' | relative_url }}"></script>
