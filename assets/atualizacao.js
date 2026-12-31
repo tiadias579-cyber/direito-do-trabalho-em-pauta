@@ -223,12 +223,16 @@ function lerPjc(raiz) {
       fgts: cent(g - val(c, "pagoFgts")), jurosFgts: cent(val(c, "juroFgts") * k + g * tf - val(c, "pagoJuroDeMoraFgts") - val(c, "pagoJuroDeMoraFgtsPeriodoAtual")), arquivo: val(c, "totalDiferenca") };
     s.total = cent(s.principal + s.juros + s.fgts + s.jurosFgts); r.saldo = s;
   }
-  filhos(desce(raiz, "verbas/Set")).forEach(vb => {
+  // Uma verba que serve de base a outra vem gravada dentro dela, e a lista traz só uma referência (internalRef) no lugar
+  const lista = filhos(desce(raiz, "verbas/Set")), diretas = lista.filter(n => n.tagName !== "internalRef"), refs = lista.length - diretas.length;
+  const dentro = refs ? [...raiz.querySelectorAll("Calculada, Informada, Reflexo")].filter(n => desce(n, "ocorrencias") && !diretas.includes(n)) : [];
+  r.semLer = Math.max(0, refs - dentro.length);
+  [...diretas, ...dentro].forEach(vb => {
     if (txt(vb, "ativo") === "false") return;
     filhos(desce(vb, "ocorrencias/List"), "OcorrenciaDeVerba").forEach(o => {
       const valor = cent(val(o, "devido") - val(o, "pago")), d = data(o, "dataFinal"); if (!valor || !d || txt(o, "ativo") === "false") return;
       if ((txt(o, "comporPrincipal") || txt(vb, "comporPrincipal")) === "NAO") { r.fora++; return; }
-      r.verbas.push({ nome: txt(vb, "descricao") || txt(vb, "nome") || "Verba", valor, ...((txt(o, "ocorrenciaDePagamento") || txt(vb, "ocorrenciaDePagamento")) === "MENSAL" ? { mes: d.slice(0, 7) } : { dia: d }) });
+      r.verbas.push({ nome: txt(vb, "nome") || txt(vb, "descricao") || "Verba", valor, ...((txt(o, "ocorrenciaDePagamento") || txt(vb, "ocorrenciaDePagamento")) === "MENSAL" ? { mes: d.slice(0, 7) } : { dia: d }) });
     });
   });
   return r.saldo || r.verbas.length ? r : null;
@@ -400,6 +404,7 @@ if (typeof document !== "undefined") {
     const m = [s ? `Saldo em ${dataBR(s.data)}: ${reais(s.total)}.` : `Parcelas lidas: ${pjc.verbas.length}.`];
     if (s && Math.abs(s.total - s.arquivo) > Math.max(1, Math.abs(s.arquivo) * .001)) m.push(`O total que consta no arquivo é ${reais(s.arquivo)}. A diferença pode ser de multas ou de outros créditos, que não são lidos.`);
     if (!s && pjc.fora) m.push(`Fora da leitura, por não integrarem o principal no arquivo: ${pjc.fora}.`);
+    if (!s && pjc.semLer) m.push(`Não foi possível ler ${pjc.semLer} verba(s) do arquivo. Compare com o relatório do PJe-Calc e lance o que faltar.`);
     if (!s) m.push("O FGTS e os pagamentos já feitos não são lidos nesta opção. Lance os pagamentos na parte própria.");
     if (pjc.indice || pjc.juros) m.push(`Critério usado no arquivo: ${[pjc.indice, pjc.juros].filter(Boolean).map(nomeIndice).join(" e ")}.`);
     ditoPjc(m.concat("Confira tudo antes de atualizar.").join(" ")); mostrar(); refazer();
