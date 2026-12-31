@@ -45,6 +45,7 @@ permalink: /liquidacao-da-peticao-inicial/
 <label id="campo-feriados">Trabalhava nos feriados? <select name="feriados"><option value="nao">Não</option><option value="sim">Sim, sem folga em troca</option></select></label>
 <label>Limite de horas por dia <select name="regraDia"><option value="">Automático: 8h, ou 12h na 12x36</option><option value="8h24">8h24 desde 16/12/2026, e 8h antes</option><option value="8h48">8h48 até 15/12/2026, e 8h24 depois</option><option value="outro">Outro limite</option></select></label>
 <label id="campo-limite" hidden>Outro limite por dia <input name="limiteDia" inputmode="numeric" maxlength="8" placeholder="08:48" data-hora="lim"></label>
+<label id="campo-compensa">Hora acima do limite do dia, mas dentro do limite da semana <select name="compensa"><option value="cheia">Hora com o adicional</option><option value="adicional">Só o adicional, se havia compensação</option></select><small>Com compensação irregular ou só combinada de boca, o TST manda pagar apenas o adicional nessas horas (Tema 19).</small></label>
 </div>
 <div class="campos-jornada tres" id="horario-habitual">
 <label>Entrada <input name="jh_en" inputmode="numeric" maxlength="8" placeholder="08:00" data-hora="en"></label>
@@ -84,6 +85,7 @@ permalink: /liquidacao-da-peticao-inicial/
 <h2>Como as horas são contadas</h2>
 <ul>
 <li>É extra o que passa do limite do dia ou, sem repetir, do limite da semana. A conta presume o limite de 8 horas por dia, antes e depois de 16/12/2026. Dá para escolher 8h24, 8h48 ou outro limite, se havia compensação válida. Se você já trabalhava 8 horas por dia em cinco dias, mantenha o limite de 8 horas. Variações de até dez minutos por dia não contam.</li>
+<li>Se havia compensação de jornada, mesmo irregular ou tácita, as horas que passam do limite do dia sem passar do limite da semana geram só o adicional (CLT, art. 59-B, e Tema 19 do TST). Para isso, mude a opção. O padrão paga a hora com o adicional.</li>
 <li>Das 22h às 5h, cada 52 minutos e 30 segundos valem uma hora noturna.</li>
 <li>O intervalo para refeição é de uma hora quando o trabalho passa de seis horas, e de 15 minutos quando fica acima de quatro e até seis horas. A conta cobra só o tempo que faltou. O intervalo é colocado no meio da jornada.</li>
 <li>Entre um dia e outro, são contadas as horas que faltaram para completar 11 de descanso.</li>
@@ -102,7 +104,7 @@ permalink: /liquidacao-da-peticao-inicial/
 <tr><td>Multa do art. 477, por atraso no pagamento</td><td>Salário e parcelas fixas + média mensal das parcelas variáveis</td></tr>
 <tr><td>Reflexo no 13º</td><td>Total das parcelas do período ÷ 12</td></tr>
 <tr><td>Reflexo nas férias</td><td>Total das parcelas do período ÷ 12, mais um terço</td></tr>
-<tr><td>Reflexo no aviso prévio</td><td>Média mensal dos últimos 12 meses do contrato ÷ 30 × dias de aviso</td></tr>
+<tr><td>Reflexo no aviso prévio</td><td>Média mensal dos últimos 12 meses do contrato, pelo último salário, ÷ 30 × dias de aviso</td></tr>
 <tr><td>Pedido com valor já recebido</td><td>Total do pedido − valor recebido. Os reflexos incidem sobre a diferença</td></tr>
 <tr><td>FGTS e multa</td><td>8% sobre as parcelas que têm FGTS, e 40% desse valor, ou 20% no acordo</td></tr>
 </tbody></table>
@@ -142,6 +144,8 @@ permalink: /liquidacao-da-peticao-inicial/
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7920175668">TST, RRAg 10456-70.2022.5.15.0074, dispensa discriminatória, Lei 9.029/1995</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-15/7034318655">TRT da 15ª Região, RORSum 11162-27.2022.5.15.0115, que transcreve a ADI 6.050 do STF, dano moral</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7219870847">TST, Emb-Ag-RR 2371-05.2012.5.03.0002, que transcreve o Tema 9, repouso semanal</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/6983199541">TST, AIRR 10251-63.2024.5.15.0044, que transcreve o Tema 19, compensação de jornada</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-347-do-tst/1431370246">TST, Súmula 347, média das horas extras</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/4723164358">TST, RR 11171-38.2022.5.15.0131, que reafirma a OJ 415, desconto do que já foi pago</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-11/7966696118">TRT da 11ª Região, reflexo no aviso prévio pela média dos últimos 12 meses</a></li>
 <li><a href="https://legis.senado.leg.br/norma/44184944/publicacao/44189027">Emenda Constitucional nº 141/2026, jornada de trabalho</a></li>

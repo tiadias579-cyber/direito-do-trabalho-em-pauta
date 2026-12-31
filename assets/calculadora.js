@@ -119,12 +119,15 @@ function calcular(e) {
   // Férias
   if (e.vencidas) {
     // Um item por período, do mais antigo para o mais novo
-    const ds = Array.from({ length: e.vencidas }, (_, i) => diasFerias((e.faltasVencidas || [])[i] || 0)), v = ds.reduce((s, d) => s + rem / 30 * d, 0);
+    const ds = Array.from({ length: e.vencidas }, (_, i) => diasFerias((e.faltasVencidas || [])[i] || 0));
+    // Dias já tirados ou vendidos saem do período mais antigo
+    let tirados = e.diasTirados || 0; ds.forEach((d, i) => { const k = Math.min(d, tirados); ds[i] -= k; tirados -= k; });
+    const v = ds.reduce((s, d) => s + rem / 30 * d, 0);
     por(verbas, "Férias vencidas", v, ds.every(d => d === 30) ? `${e.vencidas} período(s) de ${R(rem)}` : `${ds.join(" + ")} dias de férias: ${R(rem)} ÷ 30 × ${ds.reduce((s, d) => s + d, 0)}`);
     por(verbas, "Um terço das férias vencidas", v / 3, `${R(v)} ÷ 3`);
     // Período k completa no aniversário k e deve ser gozado até o aniversário k+1
     let dobra = 0, diasDobra = 0;
-    for (let k = anos - e.vencidas + 1; k <= anos; k++) if (x > somaMeses(adm, 12 * (k + 1))) { dobra++; diasDobra += ds[k - anos + e.vencidas - 1]; }
+    for (let k = anos - e.vencidas + 1; k <= anos; k++) if (x > somaMeses(adm, 12 * (k + 1))) { const d = ds[k - anos + e.vencidas - 1]; if (d) dobra++; diasDobra += d; }
     if (dobra) por(verbas, "Dobra das férias fora do prazo", rem / 30 * diasDobra * 4 / 3, `${dobra} período(s) com prazo de concessão encerrado, com um terço`);
   }
   if (!justa) {
@@ -231,7 +234,7 @@ if (typeof document !== "undefined") {
   function rodar(focar) {
     const r = calcular({ contrato: v("contrato"), clausula: v("clausula"), tipo: v("tipo"), admissao: v("admissao"), saida: v("saida"), termo: v("termo"), salario: dinheiro(v("salario")), media: dinheiro(v("media")),
       aviso: v("aviso"), diasAviso: inteiro("diasAviso"), avisoPedido: v("avisoPedido"), diasFaltantes: inteiro("diasFaltantes"),
-      vencidas: inteiro("vencidas"), faltas: inteiro("faltas") || 0, faltasVencidas: [1, 2, 3, 4, 5].map(i => inteiro("faltas" + i) || 0), decimo: v("decimo"), primeira: dinheiro(v("primeira")), dependentes: inteiro("dependentes"), fgts: dinheiro(v("fgts")) });
+      vencidas: inteiro("vencidas"), faltas: inteiro("faltas") || 0, diasTirados: inteiro("diasTirados") || 0, faltasVencidas: [1, 2, 3, 4, 5].map(i => inteiro("faltas" + i) || 0), decimo: v("decimo"), primeira: dinheiro(v("primeira")), dependentes: inteiro("dependentes"), fgts: dinheiro(v("fgts")) });
     f.querySelectorAll(".erro").forEach(n => n.remove());
     f.querySelectorAll("[aria-invalid]").forEach(n => { n.removeAttribute("aria-invalid"); n.removeAttribute("aria-errormessage"); });
     saida.replaceChildren();

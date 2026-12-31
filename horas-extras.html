@@ -42,6 +42,7 @@ permalink: /calculadora-de-horas-extras/
 <label data-se="escala=12x36,5x1,4x2,6x2">Primeiro dia de trabalho no mês <input type="number" name="primeiro" min="1" max="31" value="1"><small>O dia em que começa um ciclo da escala.</small></label>
 <label>Limite de horas por dia <select name="regraDia"><option value="">Automático: 8h, ou 12h na 12x36</option><option value="8h24">8h24 desde 16/12/2026, e 8h antes</option><option value="8h48">8h48 até 15/12/2026, e 8h24 depois</option><option value="outro">Outro limite</option></select><small id="limite-auto"></small></label>
 <label data-se="regraDia=outro">Outro limite por dia <input name="limiteDia" inputmode="numeric" maxlength="8" placeholder="08:48"></label>
+<label data-se="escala=5x2,6x1,5x1,4x2,6x2,outra">Hora acima do limite do dia, mas dentro do limite da semana <select name="compensa"><option value="cheia">Hora com o adicional</option><option value="adicional">Só o adicional, se havia compensação</option></select><small>Com compensação irregular ou só combinada de boca, o TST manda pagar apenas o adicional nessas horas (Tema 19).</small></label>
 <div class="horario largo"><label>Entrada <input name="h0" inputmode="numeric" maxlength="8" placeholder="08:00"></label><label>Saída <input name="h1" inputmode="numeric" maxlength="8" placeholder="12:00"></label><label>Entrada <input name="h2" inputmode="numeric" maxlength="8" placeholder="13:00"></label><label>Saída <input name="h3" inputmode="numeric" maxlength="8" placeholder="17:00"></label></div>
 <div class="largo"><button type="button" id="preencher" class="botao botao-escuro">Preencher a planilha</button><small>O preenchimento é opcional e substitui o que já estiver na planilha deste mês. Sem ele, digite direto nos dias.</small></div>
 </fieldset>
@@ -109,6 +110,7 @@ permalink: /calculadora-de-horas-extras/
 <li>A conta presume o limite de 8 horas por dia, antes e depois de 16/12/2026. Dá para escolher 8h24, 8h48 ou outro limite, se havia compensação válida.</li>
 <li>Até 15/12/2027, o STF admite dividir as 42 horas em cinco dias de até 8h24, sem adicional pelos 24 minutos, quando não houve acordo ou convenção coletiva até 15/12/2026. Nesse caso, escolha a opção de 8h24. Se você já trabalhava 8 horas por dia em cinco dias, mantenha o limite de 8 horas.</li>
 <li>Na 6x1, depois de 16/12/2026, a planilha marca o sábado como segundo repouso. Se uma norma coletiva prevê compensação, troque o tipo do dia.</li>
+<li>Na planilha, se havia compensação de jornada, mesmo irregular ou tácita, as horas que passam do limite do dia sem passar do limite da semana geram só o adicional (CLT, art. 59-B, e Tema 19 do TST). Para isso, mude a opção. O padrão paga a hora com o adicional.</li>
 <li>O adicional noturno entra na base da hora extra noturna, e cada hora noturna tem 52 minutos e 30 segundos.</li>
 <li>O trabalho em dia de repouso ou feriado, sem folga compensatória, é pago em dobro, além do repouso já incluído no salário mensal.</li>
 <li>O reflexo no repouso semanal segue a regra de cada período e não inclui o valor pago em dobro.</li>
@@ -141,6 +143,7 @@ permalink: /calculadora-de-horas-extras/
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-4/7459586121">TRT da 4ª Região, processo 0020967-97.2023.5.04.0010, que aplica a OJ 97 do TST, adicional noturno</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/1720353337">TST, RR 1001558-41.2017.5.02.0445, hora noturna reduzida nas horas extras</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/sumulas/sumula-n-60-do-tst/1431365324">TST, Súmula 60, trabalho noturno prorrogado</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/6983199541">TST, AIRR 10251-63.2024.5.15.0044, que transcreve o Tema 19, compensação de jornada</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7930454270">TST, Ag-AIRR 802-02.2022.5.09.0008, limite diário e semanal sem cumulação</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/3186076005">TST, Ag-AIRR 766-84.2022.5.12.0014, art. 59-A da CLT na escala 12x36</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7210303770">TST, RR 10794-90.2022.5.03.0005, divisor na escala 12x36</a></li>

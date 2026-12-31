@@ -52,7 +52,7 @@ function calcular(e) {
       else if (h > ((p.ate - p.de) / DIA + 1) * 24) erros.push([c + i, "Há mais horas do que cabem no período."]);
     }
   });
-  if (!erros.length && !ps.some((p, i) => ["diurnas", "noturnas", "repouso"].some(c => e.horas[i]?.[c] > 0))) erros.push(["diurnas0", "Informe ao menos uma quantidade de horas."]);
+  if (!erros.length && !ps.some((p, i) => ["diurnas", "noturnas", "repouso", "compD", "compN"].some(c => e.horas[i]?.[c] > 0))) erros.push(["diurnas0", "Informe ao menos uma quantidade de horas."]);
   if (["indenizado", "acordo"].includes(e.fim) && !(e.diasAviso >= 30 && e.diasAviso <= 90)) erros.push(["diasAviso", "O aviso prévio vai de 30 a 90 dias."]);
   if (erros.length) return { erros };
 
@@ -61,7 +61,7 @@ function calcular(e) {
   const blocos = [];
   ps.forEach((p, i) => {
     const h = e.horas[i] || {}, itens = [];
-    if (!(h.diurnas > 0 || h.noturnas > 0 || h.repouso > 0)) return;
+    if (!(h.diurnas > 0 || h.noturnas > 0 || h.repouso > 0 || h.compD > 0 || h.compN > 0)) return;
     const maximo = p.limite * 5;
     const pedido = { maxima: maximo, outra: e.semanais * 5, divisor: e.divisor }[e.jornada] ?? +e.jornada * 5;
     const divisor = porHora ? 0 : Math.min(maximo, pedido);
@@ -71,20 +71,22 @@ function calcular(e) {
     const d = por("Horas extras diurnas", (h.diurnas || 0) * hora * fa, `${numero(h.diurnas || 0)} h × ${reais(hora)} + ${numero(e.adicional)}%`);
     const n = por("Horas extras noturnas", (h.noturnas || 0) * 8 / 7 * hora * fn * fa,
       `${numero(h.noturnas || 0)} h de relógio = ${numero((h.noturnas || 0) * 8 / 7)} h noturnas × ${reais(hora)} + ${numero(e.noturno)}%, e mais ${numero(e.adicional)}% sobre o resultado`);
+    const hc = (h.compD || 0) + (h.compN || 0) * 8 / 7;
+    const k = por("Horas de compensação, só o adicional", ((h.compD || 0) + (h.compN || 0) * 8 / 7 * fn) * hora * (fa - 1), `${numero(hc)} h${h.compN ? ", com a hora noturna reduzida e o adicional noturno," : ""} × ${reais(hora)} × ${numero(e.adicional)}%`);
     const r = por("Trabalho em repouso ou feriado, em dobro", (h.repouso || 0) * hora * 2, `${numero(h.repouso || 0)} h × ${reais(hora)} × 2`, "repouso");
     let dsr = 0;
-    if (e.habituais && d + n > 0) {
-      if (p.dsr === "sexto") { usouSexto = true; dsr = por("Reflexo no repouso semanal (DSR)", (d + n) / 6, `${reais(centavos(d + n))} ÷ 6`, "dsr"); }
+    if (e.habituais && d + n + k > 0) {
+      if (p.dsr === "sexto") { usouSexto = true; dsr = por("Reflexo no repouso semanal (DSR)", (d + n + k) / 6, `${reais(centavos(d + n + k))} ÷ 6`, "dsr"); }
       else {
         usouCalendario = true;
         const c = calendario(p.de, p.ate, e.horas[i].feriados, e.lugar);
-        dsr = por("Reflexo no repouso semanal (DSR)", (d + n) / c.uteis * c.repousos, `${reais(centavos(d + n))} ÷ ${c.uteis} dias úteis × ${c.repousos} domingos e feriados`, "dsr");
+        dsr = por("Reflexo no repouso semanal (DSR)", (d + n + k) / c.uteis * c.repousos, `${reais(centavos(d + n + k))} ÷ ${c.uteis} dias úteis × ${c.repousos} domingos e feriados`, "dsr");
       }
     }
-    const comDsr = d + n + r + (p.repercute ? dsr : 0);
+    const comDsr = d + n + k + r + (p.repercute ? dsr : 0);
     if (e.habituais) baseReflexo += comDsr;
     baseFgts += comDsr;
-    blocos.push({ de: p.de, ate: p.ate, limite: p.limite, divisor, hora, itens, total: centavos(d + n + r + dsr) });
+    blocos.push({ de: p.de, ate: p.ate, limite: p.limite, divisor, hora, itens, total: centavos(d + n + k + r + dsr) });
     if (e.habituais && dsr && !p.repercute) avisos.push("Até 19/03/2023, o aumento do repouso semanal causado pelas horas extras não repercute em férias, 13º e FGTS (OJ 394 e Tema 9 do TST).");
   });
 
@@ -175,11 +177,11 @@ function limiteDiario(escala, semanal, limite, opcao) {
 // Conta minuto a minuto: é extra o que passa do limite do dia ou, sem repetir, do limite da semana
 function apurar(dias, o) {
   const ps = periodos(o.ano, o.mes), doze = o.escala === "12x36", fer = [...feriados(o.ano - 1, o.lugar), ...feriados(o.ano, o.lugar)];
-  const horas = ps.map(() => ({ diurnas: 0, noturnas: 0, repouso: 0, feriados: 0, total: 0 })), linhas = [], erros = [], avisos = [];
+  const horas = ps.map(() => ({ diurnas: 0, noturnas: 0, compD: 0, compN: 0, repouso: 0, feriados: 0, total: 0 })), linhas = [], erros = [], avisos = [];
   let semana = NaN, acumulado = 0, semIntervalo = 0, longos = 0;
   const trabalhou = [];
   dias.forEach((d, i) => {
-    const limite = regraEm(d.t).limite, semanal = Math.min(limite, o.semanal || limite), linha = { extra: 0, dobra: 0 };
+    const limite = regraEm(d.t).limite, semanal = Math.min(limite, o.semanal || limite), linha = { extra: 0, comp: 0, dobra: 0 };
     linhas.push(linha);
     if (inicioSemana(d.t) !== semana) { semana = inicioSemana(d.t); acumulado = 0; }
     const tetoSemana = Math.min(regraEm(semana).limite, o.semanal || 44); // a semana segue a regra em que começou
@@ -205,8 +207,10 @@ function apurar(dias, o) {
     let doDia = 0;
     for (const n of minutos) {
       if (doDia + peso(n) > teto + .01 && tolera) break;
-      const extra = doDia + peso(n) > teto + .01 || (!doze && acumulado + peso(n) > tetoSemana * 60 + .01);
+      const passaDia = doDia + peso(n) > teto + .01, extra = (!doze && acumulado + peso(n) > tetoSemana * 60 + .01) || (passaDia && (doze || !o.soAdicional));
       if (extra) { linha.extra++; if (p) p[n ? "noturnas" : "diurnas"] += 1 / 60; }
+      // Compensação irregular: dentro do limite da semana, só o adicional (CLT, art. 59-B, e Tema 19 do TST)
+      else if (passaDia) { linha.comp++; acumulado += peso(n); if (p) p[n ? "compN" : "compD"] += 1 / 60; }
       else { doDia += peso(n); if (!doze) acumulado += peso(n); }
       if (p) p.total += peso(n) / 60;
     }
@@ -229,7 +233,7 @@ function apurar(dias, o) {
     });
     avisos.push("Na 12x36, a conta trata como extra o que passa de 12 horas no dia e o trabalho nos dias de folga. Os feriados se consideram compensados (CLT, art. 59-A).");
   }
-  horas.forEach(h => { for (const c of ["diurnas", "noturnas", "repouso"]) h[c] = Math.round(h[c] * 60) / 60; });
+  horas.forEach(h => { for (const c of ["diurnas", "noturnas", "compD", "compN", "repouso"]) h[c] = Math.round(h[c] * 60) / 60; });
   return { horas, linhas, erros, avisos };
 }
 
@@ -276,12 +280,12 @@ if (typeof document !== "undefined") {
   };
   const semanal = () => v("forma") === "hora" || v("jornada") === "maxima" ? 0 : v("jornada") === "outra" ? num("semanais") || 0 : v("jornada") === "divisor" ? (num("divisor") || 0) / 5 : +v("jornada");
   const opcaoDia = () => v("regraDia") === "outro" ? lerHora(v("limiteDia")) || 0 : v("regraDia");
-  const conferePonto = () => apurar(planilha(), { ano: +v("ano"), mes: +v("mes"), escala: v("escala"), semanal: semanal(), limiteDia: opcaoDia(), lugar: lugar() });
+  const conferePonto = () => apurar(planilha(), { ano: +v("ano"), mes: +v("mes"), escala: v("escala"), semanal: semanal(), limiteDia: opcaoDia(), soAdicional: v("compensa") === "adicional", lugar: lugar() });
   const atualizaExtras = () => {
     const a = conferePonto();
     [...corpo.rows].forEach((tr, i) => {
       const l = a.linhas[i], erro = a.erros.find(e => e[0] === i), o = tr.querySelector("output");
-      o.textContent = erro ? erro[1] : !planilha()[i].doMes ? "" : l.dobra ? duracao(l.dobra) + " em dobro" : l.extra ? duracao(l.extra) : "";
+      o.textContent = erro ? erro[1] : !planilha()[i].doMes ? "" : l.dobra ? duracao(l.dobra) + " em dobro" : [l.extra && duracao(l.extra), l.comp && duracao(l.comp) + " só adicional"].filter(Boolean).join(" e ");
       o.className = erro ? "erro" : "";
     });
     return a;
@@ -386,7 +390,7 @@ if (typeof document !== "undefined") {
     if (recado.className) { recado.className = ""; recado.textContent = ""; }
     if (dias) {
       const ruim = corpo.querySelector("[aria-invalid]") || (ponto.erros.length && celula(ponto.erros[0][0], 0));
-      const nada = !ponto.horas.some(h => h.diurnas + h.noturnas + h.repouso > 0), vazia = !planilha().some(d => d.m.some(x => x !== null));
+      const nada = !ponto.horas.some(h => h.diurnas + h.noturnas + h.repouso + h.compD + h.compN > 0), vazia = !planilha().some(d => d.m.some(x => x !== null));
       if (ruim || nada) {
         saida.hidden = true; recado.className = "erro";
         recado.textContent = ruim ? "Há dias com horário incompleto ou fora do formato 08:00." : vazia ? "Preencha os horários na planilha." : "Pelos horários informados, não há horas extras neste mês.";
