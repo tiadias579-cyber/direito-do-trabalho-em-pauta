@@ -34,7 +34,8 @@ permalink: /liquidacao-da-peticao-inicial/
 <div class="campos-jornada">
 <label>Escala <select name="escala"><option value="5x2">5x2, segunda a sexta</option><option value="6x1">6x1, segunda a sábado</option><option value="7x0">Todos os dias, sem folga</option><option value="outra">Dias e horários variados</option><option>12x36</option><option>5x1</option><option>4x2</option><option>6x2</option></select></label>
 <label id="campo-feriados">Trabalhava nos feriados? <select name="feriados"><option value="nao">Não</option><option value="sim">Sim, sem folga em troca</option></select></label>
-<label>Limite de horas por dia <input name="limiteDia" inputmode="numeric" maxlength="8" placeholder="Automático" data-hora="lim"><small>Em branco, usa em regra 8h. Se havia compensação do sábado, informe 8h48 ou o limite combinado.</small></label>
+<label>Limite de horas por dia <select name="regraDia"><option value="">Automático: 8h, ou 12h na 12x36</option><option value="8h24">8h24 desde 16/12/2026, e 8h antes</option><option value="8h48">8h48 até 15/12/2026, e 8h24 depois</option><option value="outro">Outro limite</option></select></label>
+<label id="campo-limite" hidden>Outro limite por dia <input name="limiteDia" inputmode="numeric" maxlength="8" placeholder="08:48" data-hora="lim"></label>
 </div>
 <div class="campos-jornada tres" id="horario-habitual">
 <label>Entrada <input name="jh_en" inputmode="numeric" maxlength="8" placeholder="08:00" data-hora="en"></label>
@@ -69,7 +70,7 @@ permalink: /liquidacao-da-peticao-inicial/
 </ol>
 <h2>Como as horas são contadas</h2>
 <ul>
-<li>É extra o que passa do limite do dia ou, sem repetir, do limite da semana. A conta presume o limite de 8 horas por dia até 15/12/2026. Se havia acordo válido para compensar o sábado, informe outro limite, como 8h48. Depois dessa data, a escala 5x2 usa 8h24. Variações de até dez minutos por dia não contam.</li>
+<li>É extra o que passa do limite do dia ou, sem repetir, do limite da semana. A conta presume o limite de 8 horas por dia, antes e depois de 16/12/2026. Dá para escolher 8h24, 8h48 ou outro limite, se havia compensação válida. Variações de até dez minutos por dia não contam.</li>
 <li>Das 22h às 5h, cada 52 minutos e 30 segundos valem uma hora noturna.</li>
 <li>O intervalo para refeição é de uma hora quando o trabalho passa de seis horas, e de 15 minutos quando fica acima de quatro e até seis horas. A conta cobra só o tempo que faltou. O intervalo é colocado no meio da jornada.</li>
 <li>Entre um dia e outro, são contadas as horas que faltaram para completar 11 de descanso.</li>
