@@ -28,3 +28,7 @@ prescricao:
   nome: "Prescrição"
   url: /calculadora-de-prescricao/
   resumo: "O último dia para propor a ação trabalhista e o período que ainda pode ser cobrado."
+dias:
+  nome: "Dias entre duas datas"
+  url: /calculadora-de-dias/
+  resumo: "Dias corridos, dias úteis, sábados, domingos e feriados, conforme o estado e a cidade."
