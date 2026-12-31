@@ -12,10 +12,17 @@
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
-<header class="topo"><div class="faixa">
-<a class="marca" href="{{ '/' | relative_url }}">{{ site.nome_curto }}<span>, <span>por {{ site.advogado.nome }}</span></span></a>
-<nav aria-label="Principal"><a href="{{ '/noticias/' | relative_url }}">Notícias</a><a href="{{ '/temas/' | relative_url }}">Temas</a><a href="{{ '/guias/' | relative_url }}">Guias</a><a href="{{ '/calculadoras/' | relative_url }}">Calculadoras</a><a href="{{ '/sindicato-por-cnpj/' | relative_url }}">Enquadramento sindical</a><a href="{{ '/sobre/' | relative_url }}">Sobre</a><a href="{{ '/fale-com-o-advogado/' | relative_url }}">Fale com o advogado</a></nav>
-</div></header>
+{% assign secao = page.url %}{% if page.layout == "post" %}{% assign secao = "/temas/" %}{% endif %}{% for par in site.data.calculadoras %}{% if par[1].url == page.url %}{% assign secao = "/calculadoras/" %}{% endif %}{% endfor %}{% for par in site.data.guias %}{% if par[1].url == page.url %}{% assign secao = "/guias/" %}{% endif %}{% endfor %}
+<header class="topo" id="topo"><div class="faixa cabeca">
+<a class="marca" href="{{ '/' | relative_url }}"><strong>{{ site.nome_curto }}</strong><span>Direito do trabalho explicado por {{ site.advogado.nome }}, advogado</span></a>
+<button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</div>
+<nav id="menu" aria-label="Principal"><div class="faixa">{% for item in site.data.menu %}<a href="{{ item.url | relative_url }}"{% if item.url == page.url %} aria-current="page"{% elsif item.url == secao %} aria-current="true"{% endif %}{% if item.contato %} class="contato"{% endif %}>{{ item.nome }}</a>{% endfor %}</div></nav>
+<script>(function(){var t=document.getElementById("topo"),b=t.querySelector(".abre-menu");t.classList.add("recolhe");
+function abrir(s){b.setAttribute("aria-expanded",s);t.classList.toggle("aberto",s);b.textContent=s?"Fechar":"Menu"}
+b.addEventListener("click",function(){abrir(!t.classList.contains("aberto"))});
+t.addEventListener("keydown",function(e){if(e.key==="Escape"&&t.classList.contains("aberto")){abrir(false);b.focus()}})})()</script>
+</header>
 <main id="conteudo">{{ content }}</main>
 <footer class="rodape"><div class="faixa">
 <p><strong>{{ site.advogado.nome }}</strong></p>

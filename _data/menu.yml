@@ -1,0 +1,8 @@
+# Menu do topo, na ordem em que aparece
+- {nome: "Notícias", url: "/noticias/"}
+- {nome: "Temas", url: "/temas/"}
+- {nome: "Guias", url: "/guias/"}
+- {nome: "Calculadoras", url: "/calculadoras/"}
+- {nome: "Enquadramento sindical", url: "/sindicato-por-cnpj/"}
+- {nome: "Sobre", url: "/sobre/"}
+- {nome: "Fale com o advogado", url: "/fale-com-o-advogado/", contato: true}
