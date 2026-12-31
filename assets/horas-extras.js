@@ -213,7 +213,7 @@ function apurar(dias, o) {
   if (longos) avisos.push(`Há ${longos} dia(s) com mais de dez horas de trabalho, limite comum da jornada com horas extras. Todas as horas são devidas mesmo assim.`);
   if (o.escala === "5x2" && !o.limiteDia && (o.semanal || 44) > 40) {
     if (ps.some(p => p.limite === 44)) avisos.push("Até 15/12/2026, a conta presume o limite de oito horas por dia. Se havia acordo válido para compensar o sábado, escolha 8h48 ou informe o limite combinado.");
-    if (ps.some(p => p.limite === 42)) avisos.push("Depois de 16/12/2026, a conta também presume o limite de oito horas por dia. Se a empresa divide as 42 horas em cinco dias, escolha o limite de 8h24.");
+    if (ps.some(p => p.limite === 42)) avisos.push("Depois de 16/12/2026, a conta também presume o limite de oito horas por dia. Se a empresa divide as 42 horas em cinco dias, escolha o limite de 8h24. Se você já trabalhava 8 horas por dia em cinco dias, mantenha o limite de 8 horas.");
   }
   if (!doze) {
     let semanas = 0;
