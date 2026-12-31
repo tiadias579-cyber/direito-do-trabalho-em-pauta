@@ -199,9 +199,9 @@ function calcular(e) {
     avisoTotal: comAviso ? avisoTotal : 0, indenizado, fimProjetado: projX - DIA, prazo: fim + 10 * DIA, anos };
 }
 
-if (typeof module !== "undefined") module.exports = { calcular, diasFerias, inss, irrf, lerData };
+if (typeof module !== "undefined") module.exports = { calcular, diasFerias, inss, irrf, lerData, TABELAS, centavos };
 
-if (typeof document !== "undefined") {
+if (typeof document !== "undefined" && document.getElementById("calculadora")) {
   const f = document.getElementById("calculadora"), saida = document.getElementById("resultado");
   const R = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const dinheiro = s => {

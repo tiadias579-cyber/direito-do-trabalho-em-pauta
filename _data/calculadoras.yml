@@ -1,34 +1,57 @@
-# Calculadoras que aparecem na página inicial e no fim dos textos.
+# Calculadoras que aparecem na página inicial, na página Calculadoras e no fim dos textos.
 # A chave (rescisao, horas-extras...) é usada no campo "calculadora:" de cada publicação.
+# grupo: trabalhador ou processo. pergunta: título da calculadora na página Calculadoras.
 nova-jornada:
   nome: "Nova jornada de trabalho"
   url: /simulador-da-nova-jornada/
   resumo: "O que muda na escala, nas folgas e no valor da hora com 42 e, depois, 40 horas por semana."
-rescisao:
-  nome: "Rescisão"
-  url: /calculadora-de-rescisao/
-  resumo: "As verbas do fim do contrato, conforme o tipo de contrato e a forma de saída."
+  pergunta: "O que muda na minha escala e nas minhas folgas?"
+  grupo: trabalhador
+ferias-decimo:
+  nome: "Férias e 13º"
+  url: /calculadora-de-ferias-e-13/
+  resumo: "O valor das férias e do 13º de quem está empregado, com a venda de dias e os descontos."
+  pergunta: "Quanto vou receber de férias e de 13º?"
+  grupo: trabalhador
 horas-extras:
   nome: "Horas extras"
   url: /calculadora-de-horas-extras/
   resumo: "O valor das horas extras de um mês, antes ou depois de 16/12/2026, com os reflexos."
-atualizacao:
-  nome: "Atualização de cálculos"
-  url: /calculadora-de-atualizacao/
-  resumo: "Correção e juros pelos índices da Justiça do Trabalho ou por índices escolhidos."
-peticao-inicial:
-  nome: "Liquidação da petição inicial"
-  url: /liquidacao-da-peticao-inicial/
-  resumo: "O valor de cada pedido da ação trabalhista e o valor estimado da causa."
+  pergunta: "Quanto valem as minhas horas extras?"
+  grupo: trabalhador
+rescisao:
+  nome: "Rescisão"
+  url: /calculadora-de-rescisao/
+  resumo: "As verbas do fim do contrato, conforme o tipo de contrato e a forma de saída."
+  pergunta: "Saí do emprego: quanto tenho a receber?"
+  grupo: trabalhador
 seguro-desemprego:
   nome: "Seguro-desemprego"
   url: /calculadora-de-seguro-desemprego/
   resumo: "O tempo exigido, o número e o valor das parcelas e o prazo para pedir."
+  pergunta: "Tenho direito ao seguro-desemprego?"
+  grupo: trabalhador
 prescricao:
   nome: "Prescrição"
   url: /calculadora-de-prescricao/
   resumo: "O último dia para propor a ação trabalhista e o período que ainda pode ser cobrado."
+  pergunta: "Até quando posso entrar com a ação?"
+  grupo: trabalhador
+peticao-inicial:
+  nome: "Liquidação da petição inicial"
+  url: /liquidacao-da-peticao-inicial/
+  resumo: "O valor de cada pedido da ação trabalhista e o valor estimado da causa."
+  pergunta: "Qual é o valor de cada pedido da ação?"
+  grupo: processo
+atualizacao:
+  nome: "Atualização de cálculos"
+  url: /calculadora-de-atualizacao/
+  resumo: "Correção e juros pelos índices da Justiça do Trabalho ou por índices escolhidos."
+  pergunta: "Quanto vale hoje um crédito trabalhista?"
+  grupo: processo
 dias:
   nome: "Dias entre duas datas"
   url: /calculadora-de-dias/
   resumo: "Dias corridos, dias úteis, sábados, domingos e feriados, conforme o estado e a cidade."
+  pergunta: "Quantos dias há entre duas datas?"
+  grupo: processo

@@ -1,0 +1,93 @@
+---
+layout: default
+title: Calculadora de férias e 13º
+description: "Estimativa do valor das férias e do 13º salário de quem está empregado, com um terço, venda de dias, faltas, INSS e imposto de renda, e a conta de cada parcela."
+permalink: /calculadora-de-ferias-e-13/
+---
+<div class="faixa corpo calc"><h1 class="titulo-pagina">Calculadora de férias e 13º</h1>
+<div class="texto">
+<p>Para quem continua no emprego: estime o valor das férias e do 13º, já com os descontos, e veja como cada parcela foi calculada.</p>
+<p>A conta é feita no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
+<p><a href="#legenda">Veja abaixo como preencher e como a conta é feita.</a></p>
+</div>
+<form id="ferias-decimo" class="formulario" novalidate autocomplete="off">
+<fieldset><legend>A remuneração</legend>
+<label class="largo">O que você quer calcular
+<select name="oque"><option value="ambos">Férias e 13º</option><option value="ferias">Só as férias</option><option value="decimo">Só o 13º</option></select></label>
+<label>Salário mensal bruto (R$) <input name="salario" inputmode="decimal" data-dinheiro><small>Com adicionais fixos, como insalubridade.</small></label>
+<label>Média mensal de variáveis (R$) <input name="media" inputmode="decimal" data-dinheiro><small>Horas extras, comissões e outras parcelas habituais. Se não houver, deixe em branco.</small></label>
+<label>Dependentes no imposto de renda <input type="number" name="dependentes" min="0" max="20" value="0"></label>
+</fieldset>
+<fieldset data-se="ambos,ferias"><legend>As férias</legend>
+<label>Faltas injustificadas no período <input type="number" name="faltas" min="0" max="365" value="0"><small>Só as que a empresa não abonou, nos 12 meses que deram direito a essas férias. Até cinco não mudam a conta.</small></label>
+<label>Vai vender um terço das férias? <select name="vender"><option value="nao">Não</option><option value="sim">Sim</option></select><small>São dez dias, quando o período dá direito a 30.</small></label>
+<label>Dias que vai tirar agora <input type="number" name="dias" min="5" max="30"><small>Em branco, a conta usa todos os dias que sobram.</small></label>
+</fieldset>
+<fieldset data-se="ambos,decimo"><legend>O 13º</legend>
+<label>Meses trabalhados no ano <input type="number" name="meses" min="1" max="12" value="12"><small>Conte os meses com 15 dias ou mais de trabalho, até dezembro. Quem trabalhou o ano todo informa 12.</small></label>
+<label>Primeira parcela já recebida (R$) <input name="primeira" inputmode="decimal" data-dinheiro><small>Em branco, a conta usa a metade do 13º.</small></label>
+</fieldset>
+<button class="botao botao-escuro" type="submit">Calcular</button>
+</form>
+<div id="resultado" class="resultado" hidden></div>
+{% include aviso-calculadora.html %}
+<noscript><p>A calculadora precisa de JavaScript ativado no navegador.</p></noscript>
+<div class="texto">
+<h2 id="legenda">Como preencher</h2>
+<ol>
+<li><strong>A remuneração:</strong> informe o salário bruto com os adicionais fixos. Em separado, coloque a média mensal de horas extras, comissões e outras parcelas habituais.</li>
+<li><strong>Faltas:</strong> conte só as injustificadas, nos 12 meses que deram direito a essas férias. Acima de cinco, elas reduzem os dias de descanso.</li>
+<li><strong>Venda de férias:</strong> escolha “Sim” se vai trocar um terço dos dias por dinheiro.</li>
+<li><strong>Dias que vai tirar:</strong> preencha se as férias forem divididas. Se for tirar tudo de uma vez, deixe em branco.</li>
+<li><strong>13º:</strong> informe os meses do ano com 15 dias ou mais de trabalho. Se já recebeu a primeira parcela, coloque o valor.</li>
+</ol>
+<h2>Como cada valor é calculado</h2>
+<table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
+<tr><td>Férias</td><td>Remuneração ÷ 30 × dias de descanso, mais um terço</td></tr>
+<tr><td>Venda de dias</td><td>Remuneração ÷ 30 × dias vendidos, mais um terço</td></tr>
+<tr><td>INSS das férias</td><td>Tabela progressiva sobre as férias tiradas e o terço delas</td></tr>
+<tr><td>Imposto de renda das férias</td><td>Tabela mensal, em separado do salário, sobre as férias tiradas, o terço delas e o terço dos dias vendidos</td></tr>
+<tr><td>13º salário</td><td>Remuneração ÷ 12 × meses do ano com 15 dias ou mais de trabalho</td></tr>
+<tr><td>Primeira parcela do 13º</td><td>Metade do 13º, sem descontos</td></tr>
+<tr><td>Segunda parcela do 13º</td><td>13º − INSS − imposto de renda − primeira parcela</td></tr>
+</tbody></table>
+<p><strong>Exemplo:</strong> com salário de R$ 3.000,00 e venda de dez dias, 20 dias de férias valem R$ 2.000,00, mais R$ 666,67 do terço. Os dez dias vendidos valem R$ 1.000,00, mais R$ 333,33. São R$ 4.000,00, menos R$ 215,69 de INSS: R$ 3.784,31. O 13º do ano inteiro é de R$ 3.000,00, menos R$ 248,60 de INSS: R$ 2.751,40.</p>
+<p>A remuneração é a soma do salário com a média das parcelas variáveis.</p>
+<h2>Dias de férias conforme as faltas</h2>
+<table><thead><tr><th>Faltas injustificadas em 12 meses</th><th>Dias de férias</th><th>Dias que podem ser vendidos</th></tr></thead><tbody>
+<tr><td>Até 5</td><td>30</td><td>10</td></tr>
+<tr><td>De 6 a 14</td><td>24</td><td>8</td></tr>
+<tr><td>De 15 a 23</td><td>18</td><td>6</td></tr>
+<tr><td>De 24 a 32</td><td>12</td><td>4</td></tr>
+<tr><td>Mais de 32</td><td>Nenhum</td><td>Nenhum</td></tr>
+</tbody></table>
+<h2>Prazos</h2>
+<ul>
+<li>As férias devem ser tiradas nos 12 meses seguintes ao período que deu direito a elas. Depois disso, são pagas em dobro (CLT, art. 137). A conta desta página não inclui a dobra.</li>
+<li>O pagamento das férias e da venda de dias deve ser feito até dois dias antes do início do descanso (CLT, art. 145).</li>
+<li>A primeira parcela do 13º é paga entre fevereiro e 30 de novembro, e a segunda, até 20 de dezembro. Quem pede em janeiro pode receber a primeira junto com as férias.</li>
+</ul>
+<h2>O que fica de fora</h2>
+<ul>
+<li>O salário dos dias trabalhados no mês das férias. O INSS do contracheque soma esses dias, e o desconto pode ser um pouco maior.</li>
+<li>Férias e 13º pagos no fim do contrato, que seguem outras regras de desconto. Para isso, há a <a href="{{ '/calculadora-de-rescisao/' | relative_url }}">calculadora de rescisão</a>.</li>
+<li>Afastamentos pelo INSS, férias coletivas, pensão, empréstimo consignado e outros descontos.</li>
+<li>Regras próprias de convenção ou acordo coletivo, que podem prever valores maiores.</li>
+<li>Emprego doméstico, trabalho intermitente e serviço público.</li>
+</ul>
+<p>Sobre o terço dos dias vendidos, o contracheque pode trazer descontos diferentes. A conta segue a orientação da Receita Federal para o imposto de renda e não aplica o INSS.</p>
+</div>
+{% include textos-da-calculadora.html chave="ferias-decimo" %}
+<section class="fontes"><h2>Fontes</h2><ul>
+<li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm">CLT, arts. 130, 134, 137, 142, 143 e 145</a></li>
+<li><a href="https://www2.camara.leg.br/legin/fed/decret/2021/decreto-10854-10-novembro-2021-791950-normaatualizada-pe.html">Decreto nº 10.854/2021, arts. 76 a 82, 13º salário</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/1810958844">TST, RR 20576-03.2021.5.04.0661, um terço sobre os 30 dias, tirados ou vendidos</a></li>
+<li><a href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf/@@download/file">Receita Federal, Perguntas e Respostas do IRPF 2026, pergunta 178, imposto sobre as férias</a></li>
+<li><a href="https://netcpa.com.br/colunas/irrf-receita-federal-esclarece-sobre-o-abono-pecuniario-de-ferias-e-o-terco-constitucional/12724">Receita Federal, Solução de Consulta Cosit nº 209/2021, comentada, imposto sobre o terço dos dias vendidos</a></li>
+<li><a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/legislacao/decisoes-vinculantes-do-stf-e-do-stj-repercussao-geral-e-recursos-repetitivos/arquivos-e-imagens/parecer-sei-no-784-2026-pgfn.pdf">Parecer SEI nº 784/2026 da PGFN, INSS do empregado sobre o terço das férias</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-4/7982508095">TRT da 4ª Região, AP 20543-60.2020.5.04.0301, terço dos dias vendidos sem INSS</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm">Lei nº 15.270/2025, redução do imposto de renda</a></li>
+</ul><p>Tabelas usadas: INSS da Portaria Interministerial MPS/MF nº 13/2026 e imposto de renda mensal em vigor. Conferidas em 31/12/2026.</p></section>
+</div>
+<script src="{{ '/assets/calculadora.js' | relative_url }}"></script>
+<script src="{{ '/assets/ferias-decimo.js' | relative_url }}"></script>
