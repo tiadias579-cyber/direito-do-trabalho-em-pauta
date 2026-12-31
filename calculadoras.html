@@ -1,27 +1,21 @@
 ---
 layout: default
 title: Calculadoras
-description: "Simulador da nova jornada e calculadoras de rescisão, de horas extras, de seguro-desemprego, de prescrição, de atualização de valores, de petição inicial trabalhista e de dias entre duas datas, com a conta de cada parcela."
+description: "Simulador da nova jornada e calculadoras de férias e 13º, de rescisão, de horas extras, de seguro-desemprego, de prescrição, de atualização de valores, de petição inicial trabalhista e de dias entre duas datas, com a conta de cada parcela."
 permalink: /calculadoras/
 ---
 <div class="faixa corpo"><h1 class="titulo-pagina">Calculadoras</h1>
+<section class="contas-inicio" aria-labelledby="trabalhador"><h2 id="trabalhador">Para o trabalhador</h2>
+<p>Dúvidas de quem está empregado ou acabou de sair.</p>
+<ul>
+{% for par in site.data.calculadoras %}{% assign c = par[1] %}{% if c.grupo == "trabalhador" %}<li><a href="{{ c.url | relative_url }}"><strong>{{ c.pergunta }}</strong><span><b>{{ c.nome }}.</b> {{ c.resumo }}</span></a></li>
+{% endif %}{% endfor %}</ul></section>
+<section class="contas-inicio" aria-labelledby="processo"><h2 id="processo">Para o processo</h2>
+<p>Contas usadas na ação trabalhista, úteis também para advogados.</p>
+<ul>
+{% for par in site.data.calculadoras %}{% assign c = par[1] %}{% if c.grupo == "processo" %}<li><a href="{{ c.url | relative_url }}"><strong>{{ c.pergunta }}</strong><span><b>{{ c.nome }}.</b> {{ c.resumo }}</span></a></li>
+{% endif %}{% endfor %}</ul></section>
 <div class="texto">
-<h2><a href="{{ '/simulador-da-nova-jornada/' | relative_url }}">Nova jornada de trabalho</a></h2>
-<p>O que muda na escala, nas folgas e no valor da hora com o limite de 42 horas e, depois, de 40 horas por semana.</p>
-<h2><a href="{{ '/calculadora-de-horas-extras/' | relative_url }}">Horas extras</a></h2>
-<p>O valor das horas extras de um mês, pela regra de antes ou de depois de 16/12/2026, com os reflexos.</p>
-<h2><a href="{{ '/calculadora-de-rescisao/' | relative_url }}">Rescisão</a></h2>
-<p>As verbas do fim do contrato, conforme o tipo de contrato e a forma de saída.</p>
-<h2><a href="{{ '/calculadora-de-seguro-desemprego/' | relative_url }}">Seguro-desemprego</a></h2>
-<p>O tempo exigido, o número e o valor das parcelas e o prazo para pedir.</p>
-<h2><a href="{{ '/calculadora-de-prescricao/' | relative_url }}">Prescrição</a></h2>
-<p>O último dia para propor a ação trabalhista e o período do contrato que ainda pode ser cobrado.</p>
-<h2><a href="{{ '/calculadora-de-atualizacao/' | relative_url }}">Atualização de cálculos</a></h2>
-<p>Correção e juros de valores trabalhistas, pelos índices da Justiça do Trabalho ou por índices escolhidos para cada período.</p>
-<h2><a href="{{ '/liquidacao-da-peticao-inicial/' | relative_url }}">Liquidação da petição inicial</a></h2>
-<p>O valor de cada pedido da ação trabalhista, com os reflexos, e o valor estimado da causa.</p>
-<h2><a href="{{ '/calculadora-de-dias/' | relative_url }}">Dias entre duas datas</a></h2>
-<p>Os dias corridos, os dias úteis, os sábados, os domingos e os feriados de um período, conforme o estado e a cidade.</p>
 <p>As contas são feitas no seu próprio aparelho. Os dados digitados não são enviados nem guardados.</p>
 {% include aviso-calculadora.html %}
 {% include aviso-liquidacao.html %}
