@@ -26,8 +26,16 @@ permalink: /calculadora-de-atualizacao/
 <p class="dica">Em verba mensal, como salário ou hora extra, informe o mês trabalhado (05/2024). Em verba com data própria, como a rescisão, informe a data do vencimento (10/05/2024). Para atualizar um cálculo pronto, informe a data até a qual ele já foi atualizado e separe o principal dos juros, que vão no campo “Juros antes”.</p>
 <div id="parcelas"></div>
 <div class="acoes"><button type="button" id="mais-parcela" class="botao botao-claro">Acrescentar parcela</button></div>
-<p class="dica depois">Dá para colar do Excel, nesta ordem: descrição, mês ou data, valor e juros. Para abater um pagamento, use o valor com sinal de menos e a data em que foi pago.</p>
+<p class="dica depois">Dá para colar do Excel, nesta ordem: descrição, mês ou data, valor e juros. A verba é marcada pela descrição e pode ser mudada.</p>
 </div>
+</fieldset>
+<fieldset><legend>Pagamentos já feitos</legend>
+<div class="largo">
+<p class="dica">Se parte do débito já foi paga, informe a data, o valor e a verba. A correção e os juros seguintes incidem só sobre o saldo.</p>
+<div id="pagamentos"></div>
+<div class="acoes"><button type="button" id="mais-pagamento" class="botao botao-claro">Acrescentar pagamento</button></div>
+</div>
+<label class="largo">Ordem do abatimento <select name="ordem"><option value="juros">Primeiro nos juros, depois no principal</option><option value="proporcional">Proporcional entre juros e principal</option></select><small>A primeira opção segue o art. 354 do Código Civil. A segunda é adotada por parte dos tribunais.</small></label>
 </fieldset>
 <fieldset><legend>Datas e índices</legend>
 <label>Atualizar até <input name="fim" inputmode="numeric" placeholder="30/11/2026"></label>
@@ -35,6 +43,7 @@ permalink: /calculadora-de-atualizacao/
 <label data-se="ajuizada=sim">Data do ajuizamento <input name="ajuizamento" inputmode="numeric" placeholder="10/05/2024"></label>
 <label>Correção das verbas com data própria <select name="inicioCorrecao"><option value="seguinte">Desde o mês seguinte ao da data</option><option value="proprio">Desde o próprio mês da data</option></select></label>
 <label class="largo">Índices de correção e juros <select name="modo"><option value="auto">Automáticos, pelo critério atual da Justiça do Trabalho</option><option value="manual">Manuais, escolhidos para cada período</option></select></label>
+<label class="largo">Índices negativos <select name="negativas"><option value="aplicar">Aplicar como foram publicados</option><option value="zerar">Contar como zero</option></select><small>Vale para correção e juros, mês a mês. Os tribunais se dividem sobre a deflação. Siga o que a decisão do processo mandar.</small></label>
 <p id="ultimos" class="regra largo"></p>
 </fieldset>
 <fieldset data-se="modo=manual"><legend>Correção e juros por período</legend>
@@ -58,8 +67,9 @@ permalink: /calculadora-de-atualizacao/
 <li><strong>Como começar:</strong> digite os valores ou carregue um arquivo .pjc. O arquivo só preenche as parcelas, que podem ser alteradas depois.</li>
 <li><strong>O que atualizar:</strong> use uma linha para cada parcela. Em verba mensal, informe o mês trabalhado. Em verba com data própria, informe a data do vencimento.</li>
 <li><strong>Cálculo já pronto:</strong> informe a data até a qual ele foi atualizado, com o principal no campo do valor e os juros no campo “Juros antes”.</li>
-<li><strong>Pagamentos:</strong> para abater um valor pago, use o sinal de menos e a data do pagamento.</li>
+<li><strong>Pagamentos:</strong> informe a data, o valor, a verba e, se quiser, uma observação. A data define até quando o valor pago recebeu correção e juros.</li>
 <li><strong>Datas e índices:</strong> informe a data final e a do ajuizamento. No modo automático, a página escolhe os índices. No manual, defina os de cada período.</li>
+<li><strong>Índices negativos:</strong> escolha se a deflação reduz a correção ou se o mês conta como zero.</li>
 </ol>
 <h2>Como cada valor é calculado</h2>
 <table><thead><tr><th>Item</th><th>Conta</th></tr></thead><tbody>
@@ -68,9 +78,10 @@ permalink: /calculadora-de-atualizacao/
 <tr><td>Taxa de juros</td><td>Soma das taxas de cada período, contadas por dia</td></tr>
 <tr><td>Juros</td><td>Valor corrigido × taxa de juros</td></tr>
 <tr><td>Juros já somados antes</td><td>Recebem só a correção</td></tr>
-<tr><td>Total</td><td>Valor corrigido + juros + juros anteriores corrigidos</td></tr>
+<tr><td>Saldo depois de um pagamento</td><td>Valor atualizado até a data do pagamento − valor pago</td></tr>
+<tr><td>Total</td><td>Valor corrigido + juros + juros anteriores corrigidos − pagamentos</td></tr>
 </tbody></table>
-<p><strong>Exemplo:</strong> R$ 1.000,00 com 3% de correção passam a R$ 1.030,00. Com 2% de juros, somam-se R$ 20,60, e o total fica em R$ 1.050,60.</p>
+<p><strong>Exemplo:</strong> R$ 1.000,00 com 3% de correção passam a R$ 1.030,00. Com 2% de juros, somam-se R$ 20,60, e o total fica em R$ 1.050,60. Se nessa data forem pagos R$ 500,00, saem R$ 20,60 dos juros e R$ 479,40 do principal. A conta segue sobre R$ 550,60.</p>
 <h2>O critério atual da Justiça do Trabalho</h2>
 <table><thead><tr><th>Período</th><th>Correção</th><th>Juros</th></tr></thead><tbody>
 <tr><td>Antes do ajuizamento</td><td>IPCA-E</td><td>TRD (Lei 8.177/1991, art. 39, <em>caput</em>)</td></tr>
@@ -85,6 +96,10 @@ permalink: /calculadora-de-atualizacao/
 <li>Os juros são contados por dia, a partir do dia seguinte à data ou do dia 1º do mês seguinte ao trabalhado.</li>
 <li>Os juros de cada período são somados e aplicados sobre o valor já corrigido, sem juros sobre juros.</li>
 <li>A taxa legal é a divulgada pelo Banco Central, que usa o IPCA-15 na conta.</li>
+<li>O pagamento é abatido do débito atualizado até a data em que foi feito. O índice de correção do mês do pagamento entra inteiro antes do abatimento.</li>
+<li>Os juros que restarem depois de um pagamento recebem só a correção, sem novos juros, salvo na forma composta.</li>
+<li>O pagamento é dividido entre as parcelas da verba escolhida, na proporção do saldo de cada uma. O que passar do saldo fica fora da conta.</li>
+<li>Há decisões que mandam abater primeiro os juros e outras que dividem o pagamento entre juros e principal. Também há decisões nos dois sentidos sobre os índices negativos.</li>
 <li>Os juros já somados em um cálculo anterior recebem só a correção, sem novos juros.</li>
 <li>Se um índice do mês ainda não foi publicado, a conta repete o último e avisa no resultado.</li>
 </ul>
@@ -97,7 +112,7 @@ permalink: /calculadora-de-atualizacao/
 <h2>O que fica de fora</h2>
 <ul>
 <li>Dívidas da Fazenda Pública, que seguem regras próprias.</li>
-<li>INSS, imposto de renda, honorários e custas. Se já tiver esses valores, lance cada um como parcela apenas se seguir o mesmo critério.</li>
+<li>INSS, imposto de renda, honorários e custas. A página não calcula esses valores. Se já os tiver, lance cada um como parcela, com a verba própria, apenas se seguir o mesmo critério.</li>
 <li>Datas anteriores a 2015 pelos índices da página. Para elas, use percentual informado.</li>
 </ul>
 <p>Alguns tribunais regionais aplicam detalhes diferentes, como o IPCA no lugar do IPCA-E depois de 30/08/2024 na fase anterior à ação.</p>
@@ -110,6 +125,10 @@ permalink: /calculadora-de-atualizacao/
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/7929657967">TST, Ag-AIRR 375-43.2023.5.09.0026, que transcreve o critério da SDI-1 (E-ED-RR 713-03.2010.5.04.0029)</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/tst/6344572092">TST, RR 20347-12.2014.5.04.0007, SELIC simples</a></li>
 <li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/7977035754">TRT da 9ª Região, ROT 1541-84.2025.5.09.0594, ação ajuizada depois de 30/08/2024</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-2/7564745665">TRT da 2ª Região, índices negativos sem efeito no crédito</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/5972239488">TRT da 9ª Região, índices negativos aplicados</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-1/7328309242">TRT da 1ª Região, pagamento abatido primeiro dos juros</a></li>
+<li><a href="https://www.jusbrasil.com.br/jurisprudencia/trt-9/7980219272">TRT da 9ª Região, abatimento proporcional entre juros e principal</a></li>
 <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L14905.htm">Lei nº 14.905/2024, correção e juros no Código Civil</a></li>
 <li><a href="https://www.planalto.gov.br/ccivil_03/leis/l8177.htm">Lei nº 8.177/1991, art. 39</a></li>
 <li><a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.7478/dados?formato=json&amp;dataInicial=01/01/2026">Banco Central, série 7478, IPCA-15 e IPCA-E</a></li>

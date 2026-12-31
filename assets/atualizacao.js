@@ -90,11 +90,12 @@ function lerData(s) {
 const comecoCorrecao = (p, proprio) => mesDe(nMes(p.mes || p.dia) + (p.dia && proprio ? 0 : 1)) + "-01";
 const comeco = p => p.mes ? mesDe(nMes(p.mes) + 1) + "-01" : soma(p.dia, 1);
 
-function taxa(k, mes, repetidos) {
+// ctx.repetidos guarda os índices ainda não publicados; ctx.zerar conta como zero as taxas negativas
+function taxa(k, mes, ctx) {
   const t = INDICES[k], i = nMes(mes) - nMes(t.inicio), u = t.valores.length - 1;
   if (i < 0 || i > u + FOLGA) return NaN;
-  if (i > u) { repetidos.add(k); return t.valores[u]; }
-  return t.valores[i];
+  if (i > u) ctx.repetidos.add(k);
+  return t.valores[Math.min(i, u)];
 }
 
 // Critério da SDI-1 do TST depois da ADC 58 e da Lei 14.905/2024
@@ -109,43 +110,78 @@ function criterio(ajuizamento, inicio, fim) {
 }
 
 // Variação de um índice ou percentual entre duas datas. "mes": % ao mês; "periodo": % no período inteiro
-function variacao(tipo, perc, p, de, ate, composto, repetidos) {
+function variacao(tipo, perc, p, de, ate, composto, ctx) {
   if (!tipo || de > ate) return 0;
-  if (tipo === "periodo") return perc / 100 * dias(de, ate) / dias(p.de, p.ate);
+  const piso = x => ctx.zerar ? Math.max(0, x) : x;
+  if (tipo === "periodo") return piso(perc) / 100 * dias(de, ate) / dias(p.de, p.ate);
   let f = 1, s = 0;
   for (let a = de; a <= ate;) {
-    const m = a.slice(0, 7), b = min(fimMes(m), ate), t = (tipo === "mes" ? perc : taxa(tipo, m, repetidos)) / 100 * dias(a, b) / +fimMes(m).slice(8);
+    const m = a.slice(0, 7), b = min(fimMes(m), ate), t = piso(tipo === "mes" ? perc : taxa(tipo, m, ctx)) / 100 * dias(a, b) / +fimMes(m).slice(8);
     f *= 1 + t; s += t; a = soma(b, 1);
   }
   return composto ? f - 1 : s;
 }
 
+// Correção e juros acumulados de uma parcela até o dia t
+function acumular(e, periodos, p, t, ctx) {
+  const ini = comeco(p), iniC = comecoCorrecao(p, e.proprio), passos = []; let f = 1, j = 0, coberto = 0;
+  periodos.forEach((q, n) => {
+    const de = max(ini, q.de), ate = min(t, q.ate); if (de > ate) return;
+    // O índice do mês inicial e o do mês de t entram inteiros; nas mudanças de critério, na proporção dos dias
+    const ind = !!INDICES[q.correcao], primeiro = !periodos.slice(0, n).some(k => k.ate >= ini), limite = q.ate >= e.fim ? fimMes(e.fim.slice(0, 7)) : q.ate;
+    const c = ind ? variacao(q.correcao, 0, q, max(iniC, primeiro ? iniC : q.de), min(fimMes(t.slice(0, 7)), limite), true, ctx) : variacao(q.correcao, q.percCorrecao, q, de, ate, true, ctx);
+    const x = variacao(q.juros, q.percJuros, q, de, ate, e.composto, ctx);
+    f *= 1 + c; j = e.composto ? (1 + j) * (1 + x) - 1 : j + x; coberto += dias(de, ate);
+    passos.push({ de, ate, correcao: q.correcao, juros: q.juros, c, x });
+  });
+  return { f, j, coberto, passos };
+}
+
+const TIPOS = { principal: "Principal", fgts: "FGTS", inss: "INSS", ir: "Imposto de renda", custas: "Custas", honorarios: "Honorários", outro: "Outro" };
+const tipoPeloNome = s => /fgts/i.test(s) ? "fgts" : /inss|previdenci/i.test(s) ? "inss" : /imposto de renda|\birr?f?\b/i.test(s) ? "ir" : /custas/i.test(s) ? "custas" : /honor[aá]rio/i.test(s) ? "honorarios" : "principal";
+// O pagamento só alcança parcelas da mesma verba já vencidas na data em que foi feito
+const alcanca = (g, p) => (g.tipo === "todos" || g.tipo === (p.tipo || "principal")) && (p.mes ? p.mes <= g.data.slice(0, 7) : p.dia <= g.data);
+
+// Abate um pagamento dos saldos, já atualizados até a data dele, na proporção do saldo de cada parcela
+function abater(g, itens, proporcional) {
+  const alvos = itens.filter(i => alcanca(g, i)), pos = alvos.filter(i => i.p + i.a + i.j > 0), junta = (l, ks) => cent(l.reduce((s, i) => s + ks.reduce((y, k) => y + i[k], 0), 0));
+  const antes = junta(alvos, ["p", "a", "j"]), usado = cent(Math.max(0, Math.min(g.valor, antes))), juros = junta(pos, ["a", "j"]), tudo = junta(pos, ["p", "a", "j"]);
+  const nosJuros = !usado ? 0 : cent(proporcional ? usado * juros / tudo : Math.min(usado, juros));
+  const reparte = (v, ks) => {
+    const partes = pos.flatMap(i => ks.filter(k => i[k] > 0).map(k => [i, k])); let base = cent(partes.reduce((s, [i, k]) => s + i[k], 0)), resta = v;
+    partes.forEach(([i, k]) => { const x = base ? cent(resta * i[k] / base) : 0; base = cent(base - i[k]); resta = cent(resta - x); i[k] = cent(i[k] - x); i.abatido = cent(i.abatido + x); });
+  };
+  reparte(nosJuros, ["a", "j"]); reparte(cent(usado - nosJuros), ["p"]);
+  return { ...g, antes, usado, nosJuros, noPrincipal: cent(usado - nosJuros), depois: cent(antes - usado), sobra: cent(g.valor - usado) };
+}
+
 function calcular(e) {
-  const repetidos = new Set(), avisos = [];
+  const repetidos = new Set(), ctx = { repetidos, zerar: e.zerar }, avisos = [];
   const inicio = e.parcelas.map(comeco).reduce(min);
   const periodos = e.manual || criterio(e.ajuizamento, inicio, e.fim);
-  const itens = e.parcelas.map(p => {
-    const ini = comeco(p), iniC = comecoCorrecao(p, e.proprio); let f = 1, j = 0, coberto = 0; const passos = [];
-    periodos.forEach((q, n) => {
-      const de = max(ini, q.de), ate = min(e.fim, q.ate); if (de > ate) return;
-      // O índice do mês inicial e o do mês final entram inteiros; nas mudanças de critério, na proporção dos dias
-      const ind = !!INDICES[q.correcao], primeiro = !periodos.slice(0, n).some(k => k.ate >= ini);
-      const c = ind ? variacao(q.correcao, 0, q, max(iniC, primeiro ? iniC : q.de), ate === e.fim ? fimMes(ate.slice(0, 7)) : ate, true, repetidos) : variacao(q.correcao, q.percCorrecao, q, de, ate, true, repetidos);
-      const x = variacao(q.juros, q.percJuros, q, de, ate, e.composto, repetidos);
-      f *= 1 + c; j = e.composto ? (1 + j) * (1 + x) - 1 : j + x; coberto += dias(de, ate);
-      passos.push({ de, ate, correcao: q.correcao, juros: q.juros, c, x });
-    });
-    const corrigido = cent(p.valor * f), anteriores = cent((p.juros || 0) * f), juros = cent(p.valor * f * j);
-    return { ...p, inicio: ini, fator: f, taxaJuros: j, passos, corrigido, anteriores, jurosNovos: juros, total: cent(corrigido + anteriores + juros), falta: ini <= e.fim ? dias(ini, e.fim) - coberto : 0 };
+  // p: principal; a: juros já somados antes, que recebem só a correção; j: juros desta conta
+  const itens = e.parcelas.map(p => ({ ...p, inicio: comeco(p), p: p.valor, a: p.juros || 0, j: 0, f0: 1, j0: 0, correcao: 0, acrescido: 0, abatido: 0 }));
+  const avancar = (i, t) => {
+    const s = acumular(e, periodos, i, t, ctx), g = s.f / i.f0, x = e.composto ? (1 + s.j) / (1 + i.j0) - 1 : s.j - i.j0;
+    const p = cent(i.p * g), a = cent(i.a * g), j = cent(i.j * g * (e.composto ? 1 + x : 1) + i.p * g * x);
+    i.correcao = cent(i.correcao + p - i.p + a - i.a); i.acrescido = cent(i.acrescido + j - i.j);
+    Object.assign(i, { p, a, j, f0: s.f, j0: s.j }); return s;
+  };
+  const pagamentos = [...(e.pagamentos || [])].sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0).map(g => { itens.forEach(i => avancar(i, g.data)); return abater(g, itens, e.proporcional); });
+  itens.forEach(i => {
+    const s = avancar(i, e.fim);
+    Object.assign(i, { fator: s.f, taxaJuros: s.j, passos: s.passos, corrigido: i.p, anteriores: i.a, jurosNovos: i.j, total: cent(i.p + i.a + i.j), falta: i.inicio <= e.fim ? dias(i.inicio, e.fim) - s.coberto : 0 });
   });
   const t = k => cent(itens.reduce((a, i) => a + (i[k] || 0), 0));
-  const r = { itens, periodos, principal: t("valor"), jurosAntes: t("juros"), corrigido: t("corrigido"), anteriores: t("anteriores"), jurosNovos: t("jurosNovos"), total: t("total"), avisos };
-  r.correcao = cent(r.corrigido - r.principal + r.anteriores - r.jurosAntes);
+  const r = { itens, periodos, principal: t("valor"), jurosAntes: t("juros"), corrigido: t("corrigido"), anteriores: t("anteriores"), jurosNovos: t("jurosNovos"), total: t("total"), correcao: t("correcao"), acrescido: t("acrescido"), abatido: t("abatido"), pagamentos, avisos };
   if (itens.some(i => Number.isNaN(i.total))) return { erro: "Há datas sem índice disponível." };
   if (repetidos.size) avisos.push(`Ainda sem índice publicado até a data final: ${[...repetidos].map(k => `${NOMES[k]} (último: ${ultimo(k).split("-").reverse().join("/")})`).join(", ")}. Nos meses que faltam, a conta repete o último valor conhecido.`);
   if (itens.some(i => i.falta > 0)) avisos.push("Há dias sem nenhum período manual correspondente. Neles, a conta não aplica correção nem juros.");
   if (itens.some(i => i.inicio > e.fim)) avisos.push("Há parcela com data posterior à data final. Ela entrou na soma sem atualização.");
-  if (itens.some(i => i.valor < 0)) avisos.push("Os valores negativos foram atualizados pelo mesmo critério e descontados do total. Se a decisão mandar abater o pagamento primeiro dos juros, o resultado muda.");
+  if (itens.some(i => i.valor < 0)) avisos.push("As parcelas com valor negativo foram atualizadas pelo mesmo critério e descontadas do total. Para abater um pagamento já feito, use a parte de pagamentos.");
+  if (!e.zerar && itens.some(i => i.fator < 1)) avisos.push("Os índices negativos deixaram a correção de alguma parcela abaixo do valor original. Há decisões que mandam manter o valor nominal nesse caso.");
+  pagamentos.filter(g => g.sobra > 0).forEach(g => avisos.push(`O pagamento de ${dataBR(g.data)} passou do saldo que podia abater. A diferença de ${g.sobra.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} ficou fora da conta.`));
+  if (itens.some(i => /^(inss|ir|custas|honorarios)$/.test(i.tipo))) avisos.push("INSS, imposto de renda, custas e honorários podem seguir índices próprios. Aqui, foram atualizados pelo mesmo critério das demais parcelas.");
   return r;
 }
 
@@ -190,10 +226,10 @@ function lerPjc(raiz) {
   return r.saldo || r.verbas.length ? r : null;
 }
 
-if (typeof module !== "undefined") module.exports = { lerPjc, abrirZip, INDICES, lerData, criterio, calcular, comeco };
+if (typeof module !== "undefined") module.exports = { lerPjc, abrirZip, INDICES, lerData, criterio, calcular, comeco, tipoPeloNome };
 
 if (typeof document !== "undefined") {
-  const $ = id => document.getElementById(id), f = $("calculadora"), saida = $("resultado"), corpo = $("parcelas"), manuais = $("periodos"), v = n => f.elements[n].value;
+  const $ = id => document.getElementById(id), f = $("calculadora"), saida = $("resultado"), corpo = $("parcelas"), pagos = $("pagamentos"), manuais = $("periodos"), v = n => f.elements[n].value;
   const reais = n => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const pct = n => (n * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + "%";
   const fat = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 6, maximumFractionDigits: 6 });
@@ -211,13 +247,19 @@ if (typeof document !== "undefined") {
   const OPCOES = [["", "Nenhum"], ["ipcae", "IPCA-E"], ["ipca", "IPCA"], ["selic", "SELIC"], ["tr", "TRD"], ["legal", "Taxa legal"], ["mes", "Outro, % ao mês"], ["periodo", "Outro, % no período"]];
   let calculou = false, ultimoCalculo = null;
 
-  const remover = (linha, alvo, minimo, nova) => { const b = el("button", "Remover", "botao botao-claro"); b.type = "button"; b.addEventListener("click", () => { linha.remove(); if (alvo.children.length < minimo) nova(); numerar(); refazer(); alvo.querySelector("input").focus(); }); return b; };
-  const numerar = () => [[corpo, "Parcela"], [manuais, "Período"]].forEach(([c, n]) => [...c.children].forEach((l, i) => { l.setAttribute("aria-label", `${n} ${i + 1}`); l.querySelector("button").setAttribute("aria-label", `Remover ${n.toLowerCase()} ${i + 1}`); }));
+  const remover = (linha, alvo, minimo, nova) => { const b = el("button", "Remover", "botao botao-claro"); b.type = "button"; b.addEventListener("click", () => { linha.remove(); if (alvo.children.length < minimo) nova(); numerar(); refazer(); (alvo.querySelector("input") || alvo.parentNode.querySelector("button")).focus(); }); return b; };
+  const numerar = () => [[corpo, "Parcela"], [pagos, "Pagamento"], [manuais, "Período"]].forEach(([c, n]) => [...c.children].forEach((l, i) => { l.setAttribute("aria-label", `${n} ${i + 1}`); l.querySelector("button").setAttribute("aria-label", `Remover ${n.toLowerCase()} ${i + 1}`); }));
   function novaParcela(d = {}) {
     const l = el("div", "", "linha linha-parcela"); l.setAttribute("role", "group");
-    l.append(campo("Descrição", "nome", { value: d.nome || "" }), campo("Mês ou data", "data", { value: d.data || "", placeholder: "05/2024", inputMode: "text" }),
+    l.append(campo("Descrição", "nome", { value: d.nome || "" }), escolha("Verba", "tipo", Object.entries(TIPOS)), campo("Mês ou data", "data", { value: d.data || "", placeholder: "05/2024", inputMode: "text" }),
       campo("Valor (R$)", "valor", { value: d.valor || "" }), campo("Juros antes (R$)", "juros", { value: d.juros || "" }), remover(l, corpo, 1, novaParcela));
-    corpo.append(l); numerar(); return l;
+    pega(l, "tipo").value = d.tipo || tipoPeloNome(d.nome || ""); corpo.append(l); numerar(); return l;
+  }
+  function novoPagamento() {
+    const l = el("div", "", "linha linha-pagamento"); l.setAttribute("role", "group");
+    l.append(campo("Data do pagamento", "data", { placeholder: "10/03/2025", inputMode: "numeric" }), campo("Valor pago (R$)", "valor"), escolha("Abater de", "tipo", [["todos", "Todo o débito"], ...Object.entries(TIPOS)]),
+      campo("Observação", "obs", { maxLength: 200, placeholder: "Alvará, guia ou recibo" }), remover(l, pagos, 0));
+    pagos.append(l); numerar(); return l;
   }
   function novoPeriodo(d = {}) {
     const l = el("div", "", "linha linha-periodo"); l.setAttribute("role", "group");
@@ -243,7 +285,16 @@ if (typeof document !== "undefined") {
       if (!d) falha(pega(l, "data"), "Use o mês, como 05/2024, ou a data, como 10/05/2024.");
       if (Number.isNaN(valor)) falha(pega(l, "valor"), "Informe o valor.");
       if (Number.isNaN(juros)) falha(pega(l, "juros"), "Informe só o valor em reais.");
-      return { nome: pega(l, "nome").value.trim() || `Parcela ${i + 1}`, ...d, valor, juros };
+      return { nome: pega(l, "nome").value.trim() || `Parcela ${i + 1}`, tipo: v2(l, "tipo"), ...d, valor, juros };
+    });
+  }
+  function lerPagamentos(parcelas, fim) {
+    return [...pagos.children].filter(l => ["data", "valor", "obs"].some(k => pega(l, k).value.trim())).map(l => {
+      const g = { data: dia(pega(l, "data"), "Informe a data completa, como 10/03/2025."), valor: Math.abs(numero(pega(l, "valor").value)), tipo: v2(l, "tipo"), obs: pega(l, "obs").value.trim() };
+      if (!(g.valor > 0)) falha(pega(l, "valor"), "Informe o valor pago.");
+      if (g.data && fim && g.data > fim) falha(pega(l, "data"), "O pagamento é posterior à data final da conta.");
+      else if (g.data && parcelas.every(p => p.mes || p.dia) && !parcelas.some(p => alcanca(g, p))) falha(pega(l, "tipo"), "Não há parcela desta verba vencida até a data do pagamento.");
+      return g;
     });
   }
   function lerPeriodos() {
@@ -281,23 +332,25 @@ if (typeof document !== "undefined") {
   function rodar(focar) {
     limpar(); saida.replaceChildren(); saida.hidden = true; ultimoCalculo = null;
     const manual = v("modo") === "manual", parcelas = lerParcelas(), fim = dia(f.elements.fim);
-    const aj = !manual && v("ajuizada") === "sim" ? dia(f.elements.ajuizamento) : null, ps = manual ? lerPeriodos() : null;
+    const aj = !manual && v("ajuizada") === "sim" ? dia(f.elements.ajuizamento) : null, ps = manual ? lerPeriodos() : null, pagamentos = lerPagamentos(parcelas, fim);
     if (!f.querySelector("[aria-invalid]")) {
       const msg = conferirAlcance(parcelas, ps || criterio(aj, parcelas.map(comeco).reduce(min), fim), fim);
       if (msg) falha(msg.startsWith("Não há") ? f.elements.fim : pega([...corpo.children].find(l => !vazia(l)), "data"), msg);
     }
     const ruim = f.querySelector("[aria-invalid]"); if (ruim) { if (focar) ruim.focus(); return; }
-    const r = calcular({ parcelas, fim, ajuizamento: aj, manual: ps, proprio: v("inicioCorrecao") === "proprio", composto: manual && v("soma") === "composto" });
+    const r = calcular({ parcelas, fim, ajuizamento: aj, manual: ps, proprio: v("inicioCorrecao") === "proprio", composto: manual && v("soma") === "composto", zerar: v("negativas") === "zerar", pagamentos, proporcional: v("ordem") === "proporcional" });
     ultimoCalculo = r; saida.hidden = false;
     const topo = el("div", "", "total"), h = el("h2", `Valor atualizado até ${dataBR(fim)}, estimado`); h.tabIndex = -1;
-    topo.append(h, el("p", reais(r.total), "valor"), el("p", `${reais(r.correcao)} de correção e ${reais(r.jurosNovos)} de juros acrescentados.`));
+    topo.append(h, el("p", reais(r.total), "valor"), el("p", `${reais(r.correcao)} de correção e ${reais(r.acrescido)} de juros acrescentados.${r.abatido ? ` ${reais(r.abatido)} de pagamentos abatidos.` : ""}`));
     saida.append(topo);
     const resumo = [{ nome: "Valor informado", valor: reais(r.principal) }];
     if (r.jurosAntes) resumo.push({ nome: "Juros já somados antes", valor: reais(r.jurosAntes) });
-    resumo.push({ nome: "Correção monetária", valor: reais(r.correcao) }, { nome: "Juros", valor: reais(r.jurosNovos) }, { nome: "Total atualizado", valor: reais(r.total), classe: "soma" });
+    resumo.push({ nome: "Correção monetária", valor: reais(r.correcao) }, { nome: "Juros", valor: reais(r.acrescido) }, ...(r.pagamentos.length ? [{ nome: "Pagamentos abatidos", valor: reais(-r.abatido) }] : []), { nome: r.pagamentos.length ? "Saldo atualizado" : "Total atualizado", valor: reais(r.total), classe: "soma" });
     saida.append(lista("Resumo", resumo));
+    if (r.pagamentos.length) saida.append(lista("Pagamentos", r.pagamentos.map(g => ({ nome: `${dataBR(g.data)}, ${g.tipo === "todos" ? "todo o débito" : TIPOS[g.tipo]}${g.obs ? `: ${g.obs}` : ""}`, valor: reais(g.valor),
+      contas: [`Saldo na data: ${reais(g.antes)}`, `Abatido dos juros: ${reais(g.nosJuros)}. Do principal: ${reais(g.noPrincipal)}`, `Saldo depois do pagamento: ${reais(g.depois)}`] })), "O saldo é o das verbas que o pagamento alcança. Depois de cada data, correção e juros incidem só sobre o que restou."));
     saida.append(lista("Conta de cada parcela", r.itens.map(i => ({ nome: `${i.nome} (${i.mes ? i.mes.split("-").reverse().join("/") : dataBR(i.dia)})`, valor: reais(i.total),
-      contas: [`Corrigido: ${reais(i.valor)} × ${fat(i.fator)} = ${reais(i.corrigido)}`, `Juros: ${pct(i.taxaJuros)} = ${reais(i.jurosNovos)}`].concat(i.juros ? [`Juros já somados: ${reais(i.juros)} × ${fat(i.fator)} = ${reais(i.anteriores)}`] : []) }))));
+      contas: i.abatido ? [`Valor original: ${reais(i.valor)}${i.juros ? `, mais ${reais(i.juros)} de juros anteriores` : ""}`, `Correção: ${reais(i.correcao)}. Juros: ${reais(i.acrescido)}`, `Pagamentos abatidos: ${reais(i.abatido)}`, `Saldo do principal: ${reais(i.corrigido)}. Saldo dos juros: ${reais(cent(i.anteriores + i.jurosNovos))}`] : [`Corrigido: ${reais(i.valor)} × ${fat(i.fator)} = ${reais(i.corrigido)}`, `Juros: ${pct(i.taxaJuros)} = ${reais(i.jurosNovos)}`].concat(i.juros ? [`Juros já somados: ${reais(i.juros)} × ${fat(i.fator)} = ${reais(i.anteriores)}`] : []) }))));
     const antiga = r.itens.reduce((a, b) => b.inicio < a.inicio ? b : a), s = el("section");
     s.append(el("h3", "Índices de cada período"), el("p", `Acumulados da parcela mais antiga, ${antiga.nome}.`));
     const t = el("table"), th = el("tr"); ["Período", "Correção", "Juros"].forEach(x => th.append(el("th", x))); const tb = el("tbody"), hd = el("thead"); hd.append(th);
@@ -310,11 +363,13 @@ if (typeof document !== "undefined") {
   function baixar() {
     const n = (x, c) => x.toLocaleString("pt-BR", { useGrouping: false, minimumFractionDigits: c, maximumFractionDigits: c });
     const t = s => { s = String(s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-    const L = [["Parcela", "Mês ou data", "Valor", "De", "Até", "Correção", "Correção %", "Juros", "Juros %", "Fator final", "Juros % total", "Corrigido", "Juros anteriores corrigidos", "Juros", "Total"].map(t).join(";")];
-    ultimoCalculo.itens.forEach(i => (i.passos.length ? i.passos : [null]).forEach((p, k) => L.push([t(i.nome), t(i.mes ? i.mes.split("-").reverse().join("/") : dataBR(i.dia)), k ? "" : n(i.valor, 2),
+    const pg = ultimoCalculo.pagamentos, L = [["Parcela", "Verba", "Mês ou data", "Valor", "De", "Até", "Correção", "Correção %", "Juros", "Juros %", "Fator final", "Juros % total", ...(pg.length ? ["Pagamentos abatidos", "Saldo do principal", "Saldo dos juros anteriores", "Saldo dos juros", "Saldo total"] : ["Corrigido", "Juros anteriores corrigidos", "Juros", "Total"])].map(t).join(";")];
+    ultimoCalculo.itens.forEach(i => (i.passos.length ? i.passos : [null]).forEach((p, k) => L.push([t(i.nome), t(TIPOS[i.tipo]), t(i.mes ? i.mes.split("-").reverse().join("/") : dataBR(i.dia)), k ? "" : n(i.valor, 2),
       ...(p ? [dataBR(p.de), dataBR(p.ate), t(p.correcao ? NOMES[p.correcao] || "Informado" : "Nenhuma"), n(p.c * 100, 6), t(p.juros ? NOMES[p.juros] || "Informado" : "Nenhum"), n(p.x * 100, 6)] : ["", "", "", "", "", ""]),
-      ...(k ? ["", "", "", "", "", ""] : [n(i.fator, 8), n(i.taxaJuros * 100, 6), n(i.corrigido, 2), n(i.anteriores, 2), n(i.jurosNovos, 2), n(i.total, 2)])].join(";"))));
-    L.push([t("Total"), "", n(ultimoCalculo.principal, 2), "", "", "", "", "", "", "", "", n(ultimoCalculo.corrigido, 2), n(ultimoCalculo.anteriores, 2), n(ultimoCalculo.jurosNovos, 2), n(ultimoCalculo.total, 2)].join(";"));
+      ...(k ? Array(pg.length ? 7 : 6).fill("") : [n(i.fator, 8), n(i.taxaJuros * 100, 6), ...(pg.length ? [n(i.abatido, 2)] : []), n(i.corrigido, 2), n(i.anteriores, 2), n(i.jurosNovos, 2), n(i.total, 2)])].join(";"))));
+    L.push([t("Total"), "", "", n(ultimoCalculo.principal, 2), "", "", "", "", "", "", "", "", ...(pg.length ? [n(ultimoCalculo.abatido, 2)] : []), n(ultimoCalculo.corrigido, 2), n(ultimoCalculo.anteriores, 2), n(ultimoCalculo.jurosNovos, 2), n(ultimoCalculo.total, 2)].join(";"));
+    if (pg.length) L.push("", ["Data do pagamento", "Abatido de", "Observação", "Valor pago", "Saldo na data", "Abatido dos juros", "Abatido do principal", "Saldo depois"].map(t).join(";"),
+      ...pg.map(g => [dataBR(g.data), t(g.tipo === "todos" ? "Todo o débito" : TIPOS[g.tipo]), t(g.obs), ...[g.valor, g.antes, g.nosJuros, g.noPrincipal, g.depois].map(x => n(x, 2))].join(";")));
     const a = el("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + L.join("\r\n")], { type: "text/csv" })); a.download = "memoria-de-calculo.csv";
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
   }
@@ -334,7 +389,7 @@ if (typeof document !== "undefined") {
     const m = [s ? `Saldo em ${dataBR(s.data)}: ${reais(s.total)}.` : `Parcelas lidas: ${pjc.verbas.length}.`];
     if (s && Math.abs(s.total - s.arquivo) > Math.max(1, Math.abs(s.arquivo) * .001)) m.push(`O total que consta no arquivo é ${reais(s.arquivo)}. A diferença pode ser de multas ou de outros créditos, que não são lidos.`);
     if (!s && pjc.fora) m.push(`Fora da leitura, por não integrarem o principal no arquivo: ${pjc.fora}.`);
-    if (!s) m.push("O FGTS e os pagamentos já feitos não são lidos nesta opção.");
+    if (!s) m.push("O FGTS e os pagamentos já feitos não são lidos nesta opção. Lance os pagamentos na parte própria.");
     if (pjc.indice || pjc.juros) m.push(`Critério usado no arquivo: ${[pjc.indice, pjc.juros].filter(Boolean).map(nomeIndice).join(" e ")}.`);
     ditoPjc(m.concat("Confira tudo antes de atualizar.").join(" ")); mostrar(); refazer();
   }
@@ -352,6 +407,7 @@ if (typeof document !== "undefined") {
   f.elements.origem.addEventListener("change", ev => { ev.stopPropagation(); usarPjc(); });
 
   $("mais-parcela").addEventListener("click", () => pega(novaParcela(), "nome").focus());
+  $("mais-pagamento").addEventListener("click", () => pega(novoPagamento(), "data").focus());
   $("mais-periodo").addEventListener("click", () => {
     const u = lerData(pega(manuais.lastElementChild, "ate").value);
     pega(novoPeriodo(u && u.dia ? { de: dataBR(soma(u.dia, 1)) } : {}), "de").focus();
@@ -372,12 +428,13 @@ if (typeof document !== "undefined") {
     const linhas = txt.replace(/\r/g, "").split("\n").filter(x => x.trim()).map(x => x.split("\t").map(c => c.trim()));
     let l = ev.target.closest(".linha"), colunas = ["nome", "data", "valor", "juros"];
     const de = colunas.indexOf(ev.target.dataset.c);
-    linhas.forEach((c, i) => { if (i) l = l.nextElementSibling || novaParcela(); c.forEach((x, k) => { const n = colunas[de + k]; if (n) pega(l, n).value = x; }); });
+    linhas.forEach((c, i) => { if (i) l = l.nextElementSibling || novaParcela(); c.forEach((x, k) => { const n = colunas[de + k]; if (n) pega(l, n).value = x; }); if (!de) pega(l, "tipo").value = tipoPeloNome(c[0]); });
     refazer();
   });
   f.addEventListener("submit", ev => { ev.preventDefault(); calculou = true; rodar(true); });
   f.addEventListener("change", ev => {
     const c = ev.target.dataset.c;
+    if (c === "nome") { const s = pega(ev.target.closest(".linha"), "tipo"); if (s.value === "principal") s.value = tipoPeloNome(ev.target.value); }
     if ((c === "valor" || c === "juros") && ev.target.tagName === "INPUT" && ev.target.value.trim()) { const n = numero(ev.target.value); if (!Number.isNaN(n)) ev.target.value = n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     if (/^(data|de|ate)$/.test(c) || /^(fim|ajuizamento)$/.test(ev.target.name)) { const d = lerData(ev.target.value); if (d) ev.target.value = d.dia ? dataBR(d.dia) : d.mes.split("-").reverse().join("/"); }
     mostrar(); refazer();
