@@ -8,10 +8,29 @@ fontes:
     url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15371.htm"
   - nome: "Decreto nº 13.213, de 23 de dezembro de 2026 (Planalto)"
     url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13213.htm"
+  - nome: "Salário-paternidade: quem pode receber e como pedir (INSS)"
+    url: "https://www.gov.br/inss/pt-br/noticias/salario-paternidade-pode-ser-pedido-a-partir-de-1o-de-janeiro-de-2027"
   - nome: "Lei nº 11.770/2008, art. 1º, com a menção ao prazo anterior de 5 dias (Jusbrasil)"
     url: "https://www.jusbrasil.com.br/topicos/10710808/art-1-da-lei-n-11770-de-09-de-setembro-de-2008"
 ---
 Desde 1º de janeiro de 2027, o empregado tem direito a 10 dias de licença-paternidade, sem prejuízo do emprego e do salário. A regra vale para nascimento de filho, adoção e guarda judicial para adoção. Antes, o prazo geral era de 5 dias.
+
+## Vale só para quem tem carteira assinada?
+
+Não. É preciso separar dois direitos:
+
+- **Licença-paternidade:** é o afastamento do emprego, com garantia contra a dispensa sem justa causa. É do empregado.
+- **Salário-paternidade:** é o benefício da Previdência que garante a renda nesse período. Alcança também outros segurados do INSS.
+
+Podem receber o salário-paternidade:
+
+- empregados, inclusive domésticos, e trabalhadores avulsos;
+- contribuintes individuais, como autônomos e MEIs;
+- segurados especiais, como o trabalhador rural em economia familiar;
+- segurados facultativos;
+- desempregados que ainda mantêm a qualidade de segurado.
+
+Não há carência, ou seja, número mínimo de contribuições, mas é preciso ter qualidade de segurado e se afastar das atividades remuneradas. Quem não recebe pela empresa faz o pedido ao INSS, pelo Meu INSS ou pelo telefone 135. O valor varia conforme a categoria.
 
 ## Quando começa a contar
 
