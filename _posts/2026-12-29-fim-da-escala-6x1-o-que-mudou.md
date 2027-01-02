@@ -38,6 +38,8 @@ Mudar o momento da folga por compensação depende, em regra, de acordo ou conve
 
 Sim, em uma situação específica. Se não houve acordo ou convenção coletiva até 15 de dezembro de 2026, o STF admitiu dividir as 42 horas em cinco dias de até 8 horas e 24 minutos. Nesse caso, os 24 minutos que passam da oitava hora não geram adicional de hora extra. A regra é provisória e vale até 15 de dezembro de 2027.
 
+Essa autorização não aumenta a jornada de quem já trabalhava 8 horas por dia em cinco dias por semana. Para esse trabalhador, o limite de 8 horas continua, e os 24 minutos a mais contam como hora extra.
+
 ## E as convenções coletivas antigas?
 
 As cláusulas incompatíveis com a emenda deixaram de produzir efeitos em 16 de dezembro de 2026. As demais continuam valendo até o fim do instrumento. O STF deu 90 dias, contados dessa data, para sindicatos e empregadores renegociarem as contrapartidas.
