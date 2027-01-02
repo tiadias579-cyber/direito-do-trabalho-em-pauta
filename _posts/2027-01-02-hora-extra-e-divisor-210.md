@@ -65,6 +65,8 @@ Para quem trabalha 40 horas por semana, o TST já aplicava o divisor 200, confor
 
 Depende. Se não houve acordo ou convenção coletiva até 15 de dezembro de 2026, o STF admitiu dividir as 42 horas em cinco dias de até 8 horas e 24 minutos, sem adicional sobre os 24 minutos. Essa regra de transição vale até 15 de dezembro de 2027.
 
+Essa autorização não aumenta a jornada de quem já trabalhava 8 horas por dia em cinco dias por semana. Para esse trabalhador, o limite de 8 horas continua, e os 24 minutos a mais contam como hora extra.
+
 ## O que conferir no contracheque
 
 - o divisor usado, que nem sempre aparece escrito: divida o salário pelo valor da hora normal para descobrir;
